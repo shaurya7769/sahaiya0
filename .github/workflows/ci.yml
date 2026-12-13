@@ -40,6 +40,12 @@ jobs:
       - run: npm run build
       - name: OpenAPI contract is up to date
         run: npm run openapi -w apps/api && git diff --exit-code packages/contracts/openapi.json
+      - name: Evaluation harness (transitions, blocked actions, access, latency)
+        run: npm run evaluate -w apps/api -- --out ../../eval-api.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-api
+          path: eval-api.json
 
   sim:
     runs-on: ubuntu-latest
@@ -56,10 +62,14 @@ jobs:
         run: |
           npm run sim:replay -- --pack home-cleaning-2bhk --job jobs/completed.json --out ../../sim-report.json
           npm run sim:replay -- --pack home-cleaning-2bhk --job jobs/rework.json
+      - name: Replay determinism
+        run: npm run evaluate -w apps/sim -- --out ../../eval-sim.json
       - uses: actions/upload-artifact@v4
         with:
           name: sim-run-report
-          path: sim-report.json
+          path: |
+            sim-report.json
+            eval-sim.json
 
   mobile:
     runs-on: ubuntu-latest

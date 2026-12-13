@@ -16,8 +16,8 @@ future AI and robotic assistance can be evaluated safely.
 | `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phases 1, 2, 4 and 6 done: auth, discovery, quotes, jobs, chat, trust, ledger, analytics, admin, bounded helper |
 | `apps/mobile` | Flutter app (Android + web), customer / provider / admin roles | Phase 3 done |
 | `apps/sim` | Vite + Three.js + Rapier simulator that replays recorded jobs in World Packs | Phase 5 done |
-| `packages/contracts` | JSON Schemas shared by all three | Started |
-| `docs` | Architecture, decisions (ADRs), roadmap | Started |
+| `packages/contracts` | OpenAPI contract, job event and World Pack JSON Schemas | Done |
+| `docs` | Architecture, ADRs, roadmap, [evaluation results](docs/evaluation.md), [demo guide](docs/demo-guide.md), [helper design](docs/assistant.md) | Done |
 
 ## Run the API locally
 
@@ -66,6 +66,10 @@ PostgreSQL integration tests and the full HTTP journey test. Point `DATABASE_URL
 test database: the tests create their own data. `flutter test` in `apps/mobile` runs widget tests
 and a contract test that fails if the app calls an endpoint missing from `openapi.json`. CI runs
 both on every push.
+
+`npm run evaluate -w apps/api` and `npm run evaluate -w apps/sim` measure the synopsis metrics
+(transition correctness, blocked actions, latency, replay determinism); results are in
+[docs/evaluation.md](docs/evaluation.md).
 
 ## API
 

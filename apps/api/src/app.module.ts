@@ -17,7 +17,8 @@ import { RequestsModule } from './requests/requests.module';
 
 @Module({
   imports: [
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
+    // 300 requests per minute per IP. THROTTLE_DISABLED=1 is only for the local evaluation harness.
+    ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 300 }], skipIf: () => process.env.THROTTLE_DISABLED === '1' && process.env.NODE_ENV !== 'production' }),
     PrismaModule,
     CommonModule,
     EventsModule,

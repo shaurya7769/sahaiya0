@@ -13,7 +13,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "ts-node prisma/seed.ts",
-    "openapi": "ts-node src/export-openapi.ts"
+    "openapi": "ts-node src/export-openapi.ts",
+    "evaluate": "ts-node test/eval/evaluate.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

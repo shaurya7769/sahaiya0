@@ -8,6 +8,6 @@
 | 4. Trust and analytics | WebSocket chat, reviews, consent + location gating, ledger, provider analytics, admin disputes and audit view | Every dashboard number reconciles to fixture events | Done (backend) |
 | 5. Simulation | `apps/sim` replays job events in World Packs, exports run reports | Same seed gives the same run report | Done (viewer verified live against the API) |
 | 6. Bounded AI helper | Retrieval over the caller's own records with citations and refusals | Passes a 20-30 question evaluation set | Done (30/30 cases, see docs/assistant.md) |
-| 7. Evaluation | Usability sessions, metrics from the synopsis, demo video, report | Ready for final review | |
+| 7. Evaluation | Usability sessions, metrics from the synopsis, demo video, report | Ready for final review | Harness, results and usability kit done (docs/evaluation.md); demo guide in docs/demo-guide.md. Usability sessions and demo video are for the team to run |
 
 Out of scope for the college build: real payments, live video, edge hardware, Isaac Sim, ROS 2.
