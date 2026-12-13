@@ -30,6 +30,8 @@ jobs:
       - run: npm ci
       - run: npx prisma validate
         working-directory: apps/api
+      - run: npx prisma generate
+        working-directory: apps/api
       - run: npx prisma migrate deploy
         working-directory: apps/api
       - run: npm run lint
