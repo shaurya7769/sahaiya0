@@ -15,6 +15,15 @@ Future<void> settle(WidgetTester tester, Finder until) async {
   expect(until, findsWidgets);
 }
 
+/// Scrolls the target into view first: on a small emulator screen the category chips and the
+/// helper suggestions sit in horizontal lists.
+Future<void> tapText(WidgetTester tester, String text) async {
+  final target = find.text(text).first;
+  await tester.ensureVisible(target);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(target);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -30,12 +39,12 @@ void main() {
     await tester.tap(find.byKey(const Key('submit')));
     await settle(tester, find.text('House cleaning'));
 
-    await tester.tap(find.text('House cleaning'));
+    await tapText(tester, 'House cleaning');
     await settle(tester, find.text('2BHK house cleaning'));
 
-    await tester.tap(find.text('Ask'));
+    await tapText(tester, 'Ask');
     await settle(tester, find.text('What is the status of my job?'));
-    await tester.tap(find.text('What is the status of my job?'));
+    await tapText(tester, 'What is the status of my job?');
     await settle(tester, find.textContaining('is scheduled'));
   });
 }
