@@ -87,7 +87,11 @@ export class RequestsService {
     if (profile) {
       const isJobProvider = r.job?.providerId === profile.id;
       if (isJobProvider) {
-        const revealed = (ACTIVE_JOB as readonly string[]).includes(r.job!.status);
+        const active = (ACTIVE_JOB as readonly string[]).includes(r.job!.status);
+        const consent = active
+          ? await this.prisma.consentRecord.count({ where: { subjectId: r.job!.id, purpose: 'LOCATION_SHARING', userId: r.customerId, revokedAt: null } })
+          : 0;
+        const revealed = active && consent > 0;
         return this.redact(r, revealed);
       }
       if (!r.job && (await this.isEligible(profile.id, r.id))) return this.redact(r, false);

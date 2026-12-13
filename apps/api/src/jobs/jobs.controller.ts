@@ -12,6 +12,8 @@ export class TransitionDto {
   @ApiProperty({ enum: ACTIONS }) @IsIn(ACTIONS) action!: string;
   @ApiProperty({ description: 'The job version you last read' }) @IsInt() @Min(0) expectedVersion!: number;
   @ApiPropertyOptional() @IsOptional() @IsString() @Length(1, 1000) note?: string;
+  @ApiPropertyOptional({ description: 'resolveDispute only: refund to the customer in paise' })
+  @IsOptional() @IsInt() @Min(0) refundMinor?: number;
 }
 
 @ApiTags('jobs')
@@ -40,6 +42,6 @@ export class JobsController {
     @CurrentUser() user: AuthUser,
   ) {
     if (!body) throw new BadRequestException('Body required');
-    return this.jobs.transition({ jobId: id, action: body.action, expectedVersion: body.expectedVersion, idempotencyKey, user, note: body.note });
+    return this.jobs.transition({ jobId: id, action: body.action, expectedVersion: body.expectedVersion, idempotencyKey, user, note: body.note, refundMinor: body.refundMinor });
   }
 }

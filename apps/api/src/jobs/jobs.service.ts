@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { balance, recordCompletion, recordRefund } from '../ledger/ledger';
 import { AuthUser } from '../common/auth-user';
 import { Actor, availableActions, decideTransition, JobStatus, Role } from './job-state';
 
@@ -24,6 +25,8 @@ export interface TransitionCommand {
   /** Retrying with the same key returns the original result instead of applying twice. */
   idempotencyKey: string;
   note?: string;
+  /** Only for resolveDispute: amount to refund the customer, in paise. */
+  refundMinor?: number;
 }
 
 @Injectable()
@@ -64,7 +67,7 @@ export class JobsService {
         return { replayed: true, job: await tx.job.findUniqueOrThrow({ where: { id: cmd.jobId } }) };
       }
 
-      const job = await tx.job.findUnique({ where: { id: cmd.jobId }, include: { provider: true } });
+      const job = await tx.job.findUnique({ where: { id: cmd.jobId }, include: { provider: true, acceptedQuote: true } });
       if (!job) throw new NotFoundException('Job not found');
 
       const role = roleInJob(cmd.user, job);
@@ -86,6 +89,15 @@ export class JobsService {
       });
       if (updated.count !== 1) throw new ConflictException('Job changed since you last loaded it; reload and try again');
 
+      // Money side effects commit in the same transaction as the state change.
+      if (decision.to === 'COMPLETED') await recordCompletion(tx, job.id, job.acceptedQuote.amountMinor);
+      if (cmd.refundMinor && cmd.action !== 'resolveDispute') throw new UnprocessableEntityException('refundMinor is only allowed when resolving a dispute');
+      if (cmd.action === 'resolveDispute' && cmd.refundMinor) {
+        const { charged, refunded } = await balance(tx, job.id);
+        if (cmd.refundMinor > charged - refunded) throw new UnprocessableEntityException(`Refund exceeds the refundable amount (${charged - refunded} paise)`);
+        await recordRefund(tx, job.id, cmd.refundMinor, cmd.idempotencyKey);
+      }
+
       await tx.jobEvent.create({
         data: {
           jobId: job.id,
@@ -104,7 +116,7 @@ export class JobsService {
           action: `job.${cmd.action}`,
           entityType: 'Job',
           entityId: job.id,
-          data: { from: job.status, to: decision.to } as Prisma.InputJsonValue,
+          data: { from: job.status, to: decision.to, refundMinor: cmd.refundMinor ?? null } as Prisma.InputJsonValue,
         },
       });
       await tx.outboxEvent.create({

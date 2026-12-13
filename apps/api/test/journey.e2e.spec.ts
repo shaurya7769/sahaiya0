@@ -3,11 +3,9 @@
  * register -> provider profile -> listing -> discovery -> request -> quote revisions -> accept -> job -> complete.
  */
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import request from 'supertest';
-import { AppModule } from '../src/app.module';
-import { configureApp } from '../src/app.setup';
+import { startApp } from './helpers';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 const run = process.env.DATABASE_URL ? describe : describe.skip;
@@ -35,10 +33,7 @@ run('marketplace journey (HTTP)', () => {
   }
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = mod.createNestApplication();
-    configureApp(app);
-    await app.init();
+    app = await startApp();
     http = request(app.getHttpServer()) as never;
     await app.get(PrismaService).serviceCategory.create({ data: { slug: category, name: 'E2E cleaning' } });
     customer = await register('CUSTOMER', 'cust');

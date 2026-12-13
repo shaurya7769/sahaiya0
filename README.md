@@ -13,7 +13,7 @@ future AI and robotic assistance can be evaluated safely.
 
 | Path | What | Status |
 | --- | --- | --- |
-| `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phases 1-2 done: auth, catalog, discovery, quotes, jobs |
+| `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phases 1, 2 and 4 done: auth, discovery, quotes, jobs, chat, trust, ledger, analytics, admin |
 | `apps/mobile` | Flutter app (Android + web), customer / provider / admin roles | Phase 3 |
 | `apps/sim` | Vite + Three.js + Rapier browser simulator | Phase 5 |
 | `packages/contracts` | JSON Schemas shared by all three | Started |
@@ -56,6 +56,10 @@ contract is `packages/contracts/openapi.json` (CI fails if it is out of date; re
 | Catalog | `GET /categories`, `GET /discovery?category&lat&lng`, `GET /providers/:id`, `PUT /providers/me`, `POST /listings`, `PATCH /listings/:id` |
 | Requests and quotes | `POST /requests`, `GET /me/requests`, `GET /me/inbox`, `POST /requests/:id/quotes`, `POST /quotes/:id/accept` |
 | Jobs | `GET /me/jobs`, `GET /jobs/:id`, `POST /jobs/:id/transitions` |
+| Chat | `GET/POST /requests/:id/messages`, socket.io at `/realtime` (rooms `request:<id>`, `job:<id>`) |
+| Trust | `POST /jobs/:id/review`, `GET/POST /jobs/:id/consents`, `DELETE /consents/:id`, `GET/POST /jobs/:id/evidence` |
+| Analytics | `GET /me/analytics` (each metric carries its definition) |
+| Admin | `GET /admin/disputes`, `GET /admin/audit` |
 
 Seeded demo accounts (`customer@`, `provider@`, `admin@example.org`) use the password `sahaiya-demo-1`
 on a fresh database. Commands that change state need an `Idempotency-Key` header.

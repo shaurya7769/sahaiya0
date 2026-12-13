@@ -62,3 +62,17 @@ See `docs/adr/` for the reasoning behind each technology choice.
   ratings are shown but never used to hide an eligible provider.
 - Login returns the same error for an unknown email and a wrong password. Auth endpoints are
   rate-limited to 10 requests a minute.
+
+## Phase 4: trust, money and realtime
+
+- **Ledger.** Confirming completion writes `CUSTOMER_CHARGE`, `PLATFORM_FEE` (10%, `PLATFORM_FEE_BPS`)
+  and `PROVIDER_PAYOUT` in the same transaction, with keys that make a double charge impossible.
+  An admin can resolve a dispute with a refund no larger than what is still refundable; it is
+  recorded as `REFUND` plus a negative `ADJUSTMENT` to the provider.
+- **Consent.** Accepting a quote records `LOCATION_SHARING`; the customer can revoke it and the
+  address disappears for the provider. Proof media needs a separate `PROOF_MEDIA` consent; evidence
+  is a manifest (storage key, SHA-256, retention date), and revoking consent hides it.
+- **Realtime.** Chat messages, quotes and job changes are written to the outbox; the relay
+  publishes them to socket.io rooms after commit, with access checked on every subscribe.
+- **Analytics.** Every provider metric is computed from `JobEvent`, `LedgerEntry`, `Quote` and
+  `Review` and is returned with a plain-language definition.
