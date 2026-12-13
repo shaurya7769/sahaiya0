@@ -2,32 +2,86 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sahaiya.dev/schemas/world-pack/v1",
   "title": "WorldPack",
+  "description": "A versioned simulation scenario. Units are metres on an ENU ground plane (x east, z north); time is a fixed step.",
   "type": "object",
-  "required": ["id", "version", "units", "frame", "clock", "actors", "goal", "evaluator"],
+  "required": ["id", "version", "title", "units", "frame", "clock", "size", "start", "site", "taskPoints", "obstacles", "actors", "goal", "evaluator"],
+  "additionalProperties": false,
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-    "version": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "title": { "type": "string" },
+    "category": { "type": "string", "description": "Service category slug this scenario represents" },
+    "source": { "type": "string", "description": "Where the geometry came from (authored, capture id, dataset)" },
     "units": { "const": "metre" },
-    "frame": { "enum": ["ENU", "FLU"] },
+    "frame": { "const": "ENU" },
     "clock": {
       "type": "object",
       "required": ["stepHz", "seed"],
-      "properties": { "stepHz": { "type": "number", "exclusiveMinimum": 0 }, "seed": { "type": "integer" } }
+      "additionalProperties": false,
+      "properties": { "stepHz": { "type": "number", "minimum": 1, "maximum": 240 }, "seed": { "type": "integer" } }
+    },
+    "size": { "$ref": "#/$defs/extent" },
+    "start": { "$ref": "#/$defs/point" },
+    "site": { "$ref": "#/$defs/point" },
+    "taskPoints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["x", "z", "label", "dwellS"],
+        "additionalProperties": false,
+        "properties": {
+          "x": { "type": "number" },
+          "z": { "type": "number" },
+          "label": { "type": "string" },
+          "dwellS": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Min and max seconds spent here" }
+        }
+      }
+    },
+    "obstacles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["x", "z", "w", "d", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "x": { "type": "number" },
+          "z": { "type": "number" },
+          "w": { "type": "number", "exclusiveMinimum": 0 },
+          "d": { "type": "number", "exclusiveMinimum": 0 },
+          "h": { "type": "number", "exclusiveMinimum": 0 },
+          "label": { "type": "string" }
+        }
+      }
     },
     "actors": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "role"],
-        "properties": { "id": { "type": "string" }, "role": { "enum": ["customer", "provider", "robot", "obstacle"] } }
+        "required": ["id", "role", "radiusM", "speedMps"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "enum": ["provider", "customer", "robot"] },
+          "radiusM": { "type": "number", "exclusiveMinimum": 0 },
+          "speedMps": { "type": "number", "exclusiveMinimum": 0 }
+        }
       }
     },
     "goal": { "type": "string" },
     "evaluator": {
       "type": "object",
-      "required": ["metrics"],
-      "properties": { "metrics": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+      "required": ["minClearanceM", "maxTaskTimeS"],
+      "additionalProperties": false,
+      "properties": {
+        "minClearanceM": { "type": "number", "minimum": 0, "description": "Pass only if the provider always keeps at least this gap to obstacles" },
+        "maxTaskTimeS": { "type": "number", "exclusiveMinimum": 0, "description": "Pass only if on-site work fits in this time" }
+      }
     }
+  },
+  "$defs": {
+    "point": { "type": "object", "required": ["x", "z"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "z": { "type": "number" } } },
+    "extent": { "type": "object", "required": ["w", "d"], "additionalProperties": false, "properties": { "w": { "type": "number", "exclusiveMinimum": 0 }, "d": { "type": "number", "exclusiveMinimum": 0 } } }
   }
 }

@@ -1,0 +1,118 @@
+{
+  "id": "home-cleaning-2bhk",
+  "version": "1.0.0",
+  "title": "2BHK apartment deep clean",
+  "category": "house-cleaning",
+  "source": "authored floor plan, 10 m x 8 m",
+  "units": "metre",
+  "frame": "ENU",
+  "clock": {
+    "stepHz": 20,
+    "seed": 42
+  },
+  "size": {
+    "w": 10,
+    "d": 8
+  },
+  "start": {
+    "x": 0.6,
+    "z": 0.6
+  },
+  "site": {
+    "x": 1.2,
+    "z": 1.2
+  },
+  "taskPoints": [
+    {
+      "x": 8.4,
+      "z": 1.4,
+      "label": "Kitchen counter",
+      "dwellS": [
+        600,
+        900
+      ]
+    },
+    {
+      "x": 8.6,
+      "z": 6.6,
+      "label": "Bathroom 1",
+      "dwellS": [
+        480,
+        720
+      ]
+    },
+    {
+      "x": 1.4,
+      "z": 6.6,
+      "label": "Bathroom 2",
+      "dwellS": [
+        480,
+        720
+      ]
+    },
+    {
+      "x": 5.0,
+      "z": 4.4,
+      "label": "Living room floor",
+      "dwellS": [
+        600,
+        900
+      ]
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 3.5,
+      "z": 2.0,
+      "w": 0.2,
+      "d": 4.0,
+      "label": "Wall (living / bedroom)",
+      "h": 2.7
+    },
+    {
+      "x": 6.5,
+      "z": 6.0,
+      "w": 0.2,
+      "d": 4.0,
+      "label": "Wall (kitchen / bath)",
+      "h": 2.7
+    },
+    {
+      "x": 5.0,
+      "z": 5.8,
+      "w": 1.8,
+      "d": 0.9,
+      "label": "Sofa",
+      "h": 0.8
+    },
+    {
+      "x": 8.4,
+      "z": 2.8,
+      "w": 1.0,
+      "d": 0.8,
+      "label": "Dining table",
+      "h": 0.75
+    },
+    {
+      "x": 2.0,
+      "z": 4.6,
+      "w": 1.6,
+      "d": 2.0,
+      "label": "Bed",
+      "h": 0.5
+    }
+  ],
+  "actors": [
+    {
+      "id": "provider",
+      "role": "provider",
+      "radiusM": 0.25,
+      "speedMps": 1.1
+    }
+  ],
+  "goal": "Visit every cleaning station once, keep clear of furniture, finish within 75 minutes on site.",
+  "evaluator": {
+    "minClearanceM": 0.1,
+    "maxTaskTimeS": 4500
+  }
+}

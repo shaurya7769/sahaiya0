@@ -84,6 +84,11 @@ async function main(): Promise<void> {
   const job = await prisma.job.create({
     data: { requestId: request.id, acceptedQuoteId: quote.id, customerId: customer.id, providerId: provider.id },
   });
+  // Same history the real accept path writes, so the timeline and the simulator have an event.
+  await prisma.jobEvent.create({
+    data: { jobId: job.id, toStatus: 'SCHEDULED', action: 'acceptQuote', actorId: customer.id, actorRole: 'CUSTOMER', idempotencyKey: `seed-accept-${job.id}` },
+  });
+  await prisma.consentRecord.create({ data: { userId: customer.id, purpose: 'LOCATION_SHARING', subjectId: job.id } });
   console.log(`Seeded job ${job.id} (customer ${customer.id}, provider user ${providerUser.id})`);
 }
 

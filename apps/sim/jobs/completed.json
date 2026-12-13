@@ -1,0 +1,10 @@
+{
+  "id": "sample-completed",
+  "status": "COMPLETED",
+  "events": [
+    { "action": "acceptQuote", "toStatus": "SCHEDULED", "createdAt": "2026-12-13T09:00:00Z" },
+    { "action": "start", "toStatus": "IN_PROGRESS", "createdAt": "2026-12-13T10:00:00Z" },
+    { "action": "submitCompletion", "toStatus": "COMPLETION_SUBMITTED", "createdAt": "2026-12-13T11:05:00Z" },
+    { "action": "confirmCompletion", "toStatus": "COMPLETED", "createdAt": "2026-12-13T11:20:00Z" }
+  ]
+}

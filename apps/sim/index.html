@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SAHAIYA Simulator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <aside>
+      <h1>SAHAIYA Simulator</h1>
+      <p class="muted">Replays a job's recorded events inside a World Pack and checks the visit.</p>
+
+      <label>World Pack <select id="pack"></select></label>
+
+      <fieldset>
+        <legend>Job</legend>
+        <label><input type="radio" name="src" value="sample-completed" checked /> Sample: completed visit</label>
+        <label><input type="radio" name="src" value="sample-rework" /> Sample: rework requested</label>
+        <label><input type="radio" name="src" value="file" /> JSON file <input type="file" id="file" accept="application/json" /></label>
+        <label><input type="radio" name="src" value="api" /> From the API</label>
+        <div id="api" class="api">
+          <input id="apiUrl" value="http://127.0.0.1:3000" aria-label="API URL" />
+          <input id="email" placeholder="email" value="customer@example.org" aria-label="Email" />
+          <input id="password" type="password" placeholder="password" aria-label="Password" />
+          <button id="login" type="button">Sign in and list my jobs</button>
+          <select id="jobId" aria-label="Job"></select>
+        </div>
+      </fieldset>
+
+      <label>Seed <input id="seed" type="number" placeholder="pack default" /></label>
+      <button id="run" class="primary" type="button">Run replay</button>
+      <p id="error" class="error" role="alert"></p>
+
+      <section id="report" hidden>
+        <h2>Run report <span id="verdict"></span></h2>
+        <dl id="metrics"></dl>
+        <ul id="checks"></ul>
+        <p class="muted">Digest <code id="digest"></code></p>
+        <button id="export" type="button">Export report (JSON)</button>
+      </section>
+    </aside>
+    <main>
+      <div id="stage"></div>
+      <div class="timeline">
+        <button id="play" type="button" aria-label="Play">▶</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline" />
+        <span id="clock">0 s</span>
+        <span id="phase"></span>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

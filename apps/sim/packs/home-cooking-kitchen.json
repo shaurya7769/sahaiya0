@@ -1,0 +1,25 @@
+{
+  "id": "home-cooking-kitchen",
+  "version": "1.0.0",
+  "title": "Home cook in a compact kitchen",
+  "category": "home-cooking",
+  "source": "authored floor plan, 4 m x 3 m",
+  "units": "metre",
+  "frame": "ENU",
+  "clock": { "stepHz": 20, "seed": 7 },
+  "size": { "w": 4, "d": 3 },
+  "start": { "x": 0.4, "z": 0.4 },
+  "site": { "x": 0.8, "z": 0.8 },
+  "taskPoints": [
+    { "x": 3.4, "z": 0.6, "label": "Prep counter", "dwellS": [900, 1200] },
+    { "x": 3.4, "z": 2.4, "label": "Stove", "dwellS": [1500, 2100] },
+    { "x": 1.6, "z": 2.5, "label": "Sink", "dwellS": [300, 600] }
+  ],
+  "obstacles": [
+    { "x": 2.0, "z": 1.5, "w": 1.0, "d": 0.6, "label": "Island", "h": 0.9 },
+    { "x": 0.3, "z": 2.4, "w": 0.6, "d": 0.6, "label": "Fridge", "h": 1.8 }
+  ],
+  "actors": [{ "id": "provider", "role": "provider", "radiusM": 0.25, "speedMps": 0.8 }],
+  "goal": "Cook dinner for four and clean up within 75 minutes.",
+  "evaluator": { "minClearanceM": 0.05, "maxTaskTimeS": 4500 }
+}

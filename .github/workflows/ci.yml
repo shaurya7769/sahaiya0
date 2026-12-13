@@ -41,6 +41,26 @@ jobs:
       - name: OpenAPI contract is up to date
         run: npm run openapi -w apps/api && git diff --exit-code packages/contracts/openapi.json
 
+  sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sim:test
+      - run: npm run sim:build
+      - name: Bundled sample jobs pass their scenario checks
+        run: |
+          npm run sim:replay -- --pack home-cleaning-2bhk --job jobs/completed.json --out ../../sim-report.json
+          npm run sim:replay -- --pack home-cleaning-2bhk --job jobs/rework.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-run-report
+          path: sim-report.json
+
   mobile:
     runs-on: ubuntu-latest
     defaults:

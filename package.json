@@ -2,14 +2,23 @@
   "name": "sahaiya",
   "private": true,
   "description": "SAHAIYA: a trust-aware service marketplace and simulation platform for real-world services",
-  "workspaces": ["apps/api"],
+  "workspaces": [
+    "apps/api",
+    "apps/sim"
+  ],
   "scripts": {
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "build": "npm run build -w apps/api",
     "test": "npm test -w apps/api",
     "lint": "npm run lint -w apps/api",
-    "typecheck": "npm run typecheck -w apps/api"
+    "typecheck": "npm run typecheck -w apps/api",
+    "sim:dev": "npm run dev -w apps/sim",
+    "sim:test": "npm test -w apps/sim",
+    "sim:build": "npm run build -w apps/sim",
+    "sim:replay": "npm run replay -w apps/sim --"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

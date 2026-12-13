@@ -15,7 +15,7 @@ future AI and robotic assistance can be evaluated safely.
 | --- | --- | --- |
 | `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phases 1, 2 and 4 done: auth, discovery, quotes, jobs, chat, trust, ledger, analytics, admin |
 | `apps/mobile` | Flutter app (Android + web), customer / provider / admin roles | Phase 3 done |
-| `apps/sim` | Vite + Three.js + Rapier browser simulator | Phase 5 |
+| `apps/sim` | Vite + Three.js + Rapier simulator that replays recorded jobs in World Packs | Phase 5 done |
 | `packages/contracts` | JSON Schemas shared by all three | Started |
 | `docs` | Architecture, decisions (ADRs), roadmap | Started |
 
@@ -45,6 +45,15 @@ flutter run -d emulator-5554 --dart-define=API_URL=http://10.0.2.2:3000   # Andr
 ```
 
 ![Customer discovery screen running against the live API](docs/screenshots/customer-discovery.png)
+
+## Run the simulator
+
+```bash
+npm run sim:dev                       # http://127.0.0.1:5186, sample jobs or sign in to replay a real job
+npm run sim:replay -- --pack home-cleaning-2bhk --job jobs/completed.json   # headless, prints the run report
+```
+
+![Simulator replaying a completed cleaning job from the API](docs/screenshots/simulator.png)
 
 ## Verify
 
