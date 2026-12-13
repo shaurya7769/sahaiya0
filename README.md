@@ -46,7 +46,7 @@ flutter run -d emulator-5554 --dart-define=API_URL=http://10.0.2.2:3000   # Andr
 
 **Android APK:** CI builds a release APK on every push, boots an Android 14 emulator and runs an
 end-to-end test (sign in, discovery, helper) against a live API. Download it from the
-[latest release](https://github.com/shaurya7769/sahaiya0/releases/latest) or the CI run's
+[latest release](https://github.com/shaurya7769/sahaiya0/releases/latest) (published automatically when the version in `apps/mobile/pubspec.yaml` changes) or the CI run's
 `sahaiya-android-apk` artifact. On a real phone, keep it on the same Wi-Fi as the laptop running
 the API, start the API with `HOST=0.0.0.0`, then tap **Server** on the login screen and enter
 `http://<laptop IP>:3000`. The APK allows plain HTTP for this local setup; a hosted deployment
