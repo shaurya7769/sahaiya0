@@ -40,3 +40,19 @@ jobs:
       - run: npm run build
       - name: OpenAPI contract is up to date
         run: npm run openapi -w apps/api && git diff --exit-code packages/contracts/openapi.json
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --release --no-web-resources-cdn

@@ -9,7 +9,7 @@
 | Database | PostgreSQL 16 + PostGIS | MongoDB, Firebase | Relational integrity for quotes, jobs and ledger; transactions; PostGIS for radius search |
 | ORM | Prisma | TypeORM, Drizzle | Declarative schema doubles as documentation; reviewable migrations |
 | Realtime chat | NestJS WebSocket gateway | Firebase, Supabase Realtime | No extra vendor; messages stay in the same database and audit trail |
-| Contracts | JSON Schema + OpenAPI-generated Dart client | Hand-written models | Client and server cannot drift apart |
+| Contracts | OpenAPI exported from the API; typed Dart client checked against it by a contract test | Code-generated Dart client | Same guarantee (CI fails if the app calls an endpoint the API does not have) without a Java-based generator or build_runner step |
 | Simulator | Vite + Three.js + Rapier | Unity, Unreal | Runs in any browser on modest hardware; Unreal/Isaac remain optional adapters |
 | CI | GitHub Actions with a PostGIS service | none | Every push runs lint, types, unit and database tests |
 

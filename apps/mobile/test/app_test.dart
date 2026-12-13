@@ -1,0 +1,189 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sahaiya/core/api_client.dart';
+import 'package:sahaiya/core/app_state.dart';
+import 'package:sahaiya/core/models.dart';
+import 'package:sahaiya/features/jobs/job_screen.dart';
+import 'package:sahaiya/features/provider/analytics_screen.dart';
+import 'package:sahaiya/features/requests/request_screen.dart';
+import 'package:sahaiya/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_server.dart';
+
+Future<AppState> _state(FakeServer s, {List<String>? roles}) async {
+  final state = AppState(ApiClient(baseUrl: 'http://test', client: s.client));
+  if (roles != null) await state.signIn(Session(token: 't', userId: roles.first == 'CUSTOMER' ? 'cust-1' : 'prov-1', roles: roles));
+  return state;
+}
+
+Widget _wrap(AppState state, Widget child) => AppScope(
+  state: state,
+  child: MaterialApp(home: child),
+);
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('signs in and shows nearby providers for a customer', (tester) async {
+    final s = FakeServer()
+      ..on(
+        'POST /auth/login',
+        (_) => {
+          'accessToken': 'tok',
+          'userId': 'cust-1',
+          'roles': ['CUSTOMER'],
+        },
+      )
+      ..on(
+        'GET /categories',
+        (_) => [
+          {'id': 'c1', 'slug': 'house-cleaning', 'name': 'House cleaning'},
+        ],
+      )
+      ..on(
+        'GET /discovery',
+        (req) => [
+          {
+            'listingId': 'l1',
+            'title': '2BHK deep clean',
+            'basePriceMinor': 149900,
+            'currency': 'INR',
+            'providerId': 'p1',
+            'providerName': 'Ravi',
+            'distanceM': 1500,
+            'ratingAvg': 4.5,
+            'ratingCount': 2,
+            'completedJobs': 3,
+          },
+        ],
+      );
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final state = await _state(s);
+    await tester.pumpWidget(SahaiyaApp(state: state));
+
+    await tester.enterText(find.byKey(const Key('email')), 'asha@example.org');
+    await tester.enterText(find.byKey(const Key('password')), 'longpassword1');
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2BHK deep clean'), findsOneWidget);
+    expect(find.textContaining('Ravi · ~1.5 km · ★ 4.5 (2) · 3 jobs done'), findsOneWidget);
+    expect(s.last('GET /discovery')!.url.queryParameters['category'], 'house-cleaning');
+    expect(s.last('GET /categories')!.headers['authorization'], 'Bearer tok');
+  });
+
+  testWidgets('validates the registration password before calling the server', (tester) async {
+    final s = FakeServer();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(SahaiyaApp(state: await _state(s)));
+    await tester.tap(find.text('Create account').first);
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('name')), 'Asha');
+    await tester.enterText(find.byKey(const Key('email')), 'asha@example.org');
+    await tester.enterText(find.byKey(const Key('password')), 'short');
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pump();
+    expect(find.text('At least 10 characters with a letter and a digit'), findsWidgets);
+    expect(s.requests, isEmpty);
+  });
+
+  testWidgets('customer sees quote revisions and can accept only the live one', (tester) async {
+    final s = FakeServer()
+      ..on(
+        'GET /requests/req-1',
+        (_) => {
+          'id': 'req-1',
+          'description': 'Full 2BHK clean',
+          'status': 'QUOTED',
+          'category': {'name': 'House cleaning'},
+          'exactAddress': '42, 4th Cross',
+          'createdAt': now,
+          'job': null,
+        },
+      )
+      ..on(
+        'GET /requests/req-1/quotes',
+        (_) => [
+          for (final (rev, amount, status) in [(1, 179900, 'SUPERSEDED'), (2, 159900, 'PROPOSED')])
+            {
+              'id': 'q$rev',
+              'providerId': 'p1',
+              'provider': {
+                'user': {'displayName': 'Ravi'},
+              },
+              'revision': rev,
+              'scope': 'Clean',
+              'amountMinor': amount,
+              'scheduledFor': now,
+              'validUntil': now,
+              'status': status,
+            },
+        ],
+      )
+      ..on('GET /requests/req-1/messages', (_) => [])
+      ..on('POST /quotes/q2/accept', (_) => {'id': 'job-1'})
+      ..on('GET /jobs/job-1', (_) => job(myRole: 'CUSTOMER', actions: ['cancel']))
+      ..on('GET /jobs/job-1/consents', (_) => []);
+    final state = await _state(s, roles: ['CUSTOMER']);
+    await tester.pumpWidget(_wrap(state, const RequestScreen(requestId: 'req-1', live: false)));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('revision 1'), findsOneWidget);
+    expect(find.text('Superseded'), findsOneWidget);
+    expect(find.byKey(const Key('accept-1')), findsNothing);
+    await tester.tap(find.byKey(const Key('accept-2')));
+    await tester.pumpAndSettle();
+    expect(s.last('POST /quotes/q2/accept')!.headers['idempotency-key'], isNotEmpty);
+  });
+
+  testWidgets('job actions come from the server and send the version that was read', (tester) async {
+    var current = job(version: 3);
+    final s = FakeServer()
+      ..on('GET /jobs/job-1', (_) => current)
+      ..on('GET /jobs/job-1/consents', (_) => [])
+      ..on('POST /jobs/job-1/transitions', (req) {
+        current = job(status: 'IN_PROGRESS', version: 4, actions: ['submitCompletion', 'openDispute']);
+        return {'replayed': false, 'job': current};
+      });
+    final state = await _state(s, roles: ['PROVIDER']);
+    await tester.pumpWidget(_wrap(state, const JobScreen(jobId: 'job-1', live: false)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('action-start')), findsOneWidget);
+    expect(find.byKey(const Key('action-confirmCompletion')), findsNothing);
+    await tester.tap(find.byKey(const Key('action-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+
+    final sent = jsonDecode(s.last('POST /jobs/job-1/transitions')!.body) as Map<String, dynamic>;
+    expect(sent, {'action': 'start', 'expectedVersion': 3});
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.byKey(const Key('action-submitCompletion')), findsOneWidget);
+  });
+
+  testWidgets('analytics show each value with its definition', (tester) async {
+    final s = FakeServer()
+      ..on(
+        'GET /me/analytics',
+        (_) => {
+          'earningsMinor': {'value': 180000, 'definition': 'Payouts minus refund adjustments, in paise, from the ledger'},
+          'jobsCompleted': {'value': 1, 'definition': 'Jobs whose customer confirmed completion'},
+          'ratingAverage': {'value': null, 'definition': 'Mean of 1-5 star reviews'},
+        },
+      );
+    final state = await _state(s, roles: ['PROVIDER']);
+    await tester.pumpWidget(_wrap(state, const Scaffold(body: AnalyticsScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('₹1,800'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.textContaining('from the ledger'), findsWidgets);
+  });
+}

@@ -14,7 +14,7 @@ future AI and robotic assistance can be evaluated safely.
 | Path | What | Status |
 | --- | --- | --- |
 | `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phases 1, 2 and 4 done: auth, discovery, quotes, jobs, chat, trust, ledger, analytics, admin |
-| `apps/mobile` | Flutter app (Android + web), customer / provider / admin roles | Phase 3 |
+| `apps/mobile` | Flutter app (Android + web), customer / provider / admin roles | Phase 3 done |
 | `apps/sim` | Vite + Three.js + Rapier browser simulator | Phase 5 |
 | `packages/contracts` | JSON Schemas shared by all three | Started |
 | `docs` | Architecture, decisions (ADRs), roadmap | Started |
@@ -35,6 +35,17 @@ npm run build && npm start            # http://127.0.0.1:3000/api/v1/health
 
 On Windows PowerShell use `npm.cmd` / `npx.cmd` if `npm.ps1` is blocked.
 
+## Run the app
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run -d chrome                                          # web, talks to http://127.0.0.1:3000
+flutter run -d emulator-5554 --dart-define=API_URL=http://10.0.2.2:3000   # Android emulator
+```
+
+![Customer discovery screen running against the live API](docs/screenshots/customer-discovery.png)
+
 ## Verify
 
 ```bash
@@ -42,7 +53,10 @@ npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 `npm test` runs the exhaustive state-machine tests and, when `DATABASE_URL` is set, the
-PostgreSQL integration tests and the full HTTP journey test. CI runs everything on every push.
+PostgreSQL integration tests and the full HTTP journey test. Point `DATABASE_URL` at a separate
+test database: the tests create their own data. `flutter test` in `apps/mobile` runs widget tests
+and a contract test that fails if the app calls an endpoint missing from `openapi.json`. CI runs
+both on every push.
 
 ## API
 

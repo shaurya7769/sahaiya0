@@ -1,23 +1,35 @@
-# apps/mobile (phase 3)
+# apps/mobile
 
-One Flutter app for Android and the web, with customer, provider and admin roles.
+One Flutter app for Android and the web. The signed-in role decides the navigation:
 
-Planned structure (feature-first, layered):
+| Role | Tabs |
+| --- | --- |
+| Customer | Explore (discovery by locality and category), Requests (quotes, revisions, chat), Jobs |
+| Provider | Inbox (open requests nearby), Jobs, Services (profile, area, listings), Insights |
+| Admin | Disputes (resolve with a bounded refund) |
 
 ```
 lib/
-  core/        routing, theme, auth session, generated API client
+  core/       API client, models, session, realtime (socket.io), formatting, theme
   features/
-    discovery/  listings near me, categories, provider profiles
-    requests/   request -> quote revisions -> accept
-    jobs/       job timeline, actions from availableActions
-    chat/       job-linked conversation (WebSocket)
-    analytics/  provider earnings and ratings (event-derived)
-    admin/      disputes, audit log
+    auth/       sign in / register
+    discovery/  nearby listings, provider profile
+    requests/   new request, my requests, provider inbox, quote revisions
+    jobs/       job list and job detail: timeline, server-provided actions, review, consent
+    chat/       request-linked conversation, live updates
+    provider/   profile and service area, listings, analytics
+    admin/      disputes
 ```
 
-Each feature has `data/` (repository over the generated client), `domain/` (models) and
-`presentation/` (widgets + view-models). Screens never decide a transaction outcome; they
-send a command and render the server's answer.
+Screens never decide a transaction outcome: job buttons come from the server's `availableActions`,
+every command carries the version the user saw and a fresh idempotency key.
 
-The earlier prototype (`Documents\Codex\2026-08-28\ap\sahaiya`) is a visual reference only.
+Locations use a list of demo localities rather than GPS so behaviour is identical on the emulator,
+the web and in tests.
+
+```bash
+flutter pub get
+flutter analyze && flutter test
+flutter run -d chrome
+flutter run -d emulator-5554 --dart-define=API_URL=http://10.0.2.2:3000
+```
