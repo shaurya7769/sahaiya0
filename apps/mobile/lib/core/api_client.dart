@@ -18,7 +18,9 @@ class ApiException implements Exception {
 class ApiClient {
   ApiClient({required this.baseUrl, http.Client? client}) : _http = client ?? http.Client();
 
-  final String baseUrl;
+  /// Changeable at runtime from the login screen, so one APK works on an emulator, a phone on
+  /// the same Wi-Fi as the laptop, or against a hosted API.
+  String baseUrl;
   final http.Client _http;
   String? token;
 

@@ -13,15 +13,27 @@ class AppState extends ChangeNotifier {
   final ApiClient api;
   Session? session;
   static const _key = 'sahaiya.session';
+  static const _serverKey = 'sahaiya.server';
 
   Future<void> restore() async {
-    final raw = (await SharedPreferences.getInstance()).getString(_key);
+    final prefs = await SharedPreferences.getInstance();
+    final server = prefs.getString(_serverKey);
+    if (server != null) api.baseUrl = server;
+    final raw = prefs.getString(_key);
     if (raw != null) _set(Session.fromJson(jsonDecode(raw) as Json));
   }
 
   Future<void> signIn(Session s) async {
     _set(s);
     await (await SharedPreferences.getInstance()).setString(_key, jsonEncode(s.toJson()));
+  }
+
+  /// Points the app at another API server, e.g. http://192.168.1.20:3000 for a phone on the
+  /// laptop's Wi-Fi. Signs out, because a token from one server means nothing to another.
+  Future<void> setServer(String url) async {
+    api.baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+    await (await SharedPreferences.getInstance()).setString(_serverKey, api.baseUrl);
+    await signOut();
   }
 
   Future<void> signOut() async {

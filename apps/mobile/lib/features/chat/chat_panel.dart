@@ -4,7 +4,6 @@ import '../../core/app_state.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/realtime.dart';
-import '../../main.dart' show apiUrl;
 
 /// Conversation attached to one request, so negotiation stays next to its quotes. Live via socket.io.
 class ChatPanel extends StatefulWidget {
@@ -27,7 +26,7 @@ class _ChatPanelState extends State<ChatPanel> {
     super.didChangeDependencies();
     if (_room == null && widget.live && context.app.session != null) {
       _room = RealtimeRoom(
-        baseUrl: apiUrl,
+        baseUrl: context.api.baseUrl,
         token: context.app.session!.token,
         room: 'request:${widget.requestId}',
         onEvent: (e, data) {

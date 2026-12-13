@@ -42,6 +42,15 @@ Open a second browser window (or an incognito window) so the customer and the pr
 signed in side by side. Demo accounts, password `sahaiya-demo-1`:
 `customer@example.org`, `provider@example.org`, `admin@example.org`.
 
+### Showing it on a phone
+
+1. Install `sahaiya-v*.apk` from the GitHub release (allow installs from your browser or file manager).
+2. Connect the phone and the laptop to the same Wi-Fi (a phone hotspot works too).
+3. Start the API listening on the network: `$env:HOST="0.0.0.0"; npm start` in `apps\api`, and allow
+   Node through Windows Firewall when asked.
+4. Find the laptop's IP with `ipconfig` (IPv4 address, for example 192.168.1.20).
+5. In the app, tap **Server** under the sign-in button and enter `http://192.168.1.20:3000`.
+
 ## The 12-minute script
 
 | Min | Who | Do | Say |

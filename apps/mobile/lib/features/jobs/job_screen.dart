@@ -5,7 +5,6 @@ import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/realtime.dart';
 import '../../core/widgets.dart';
-import '../../main.dart' show apiUrl;
 import '../requests/request_screen.dart';
 
 /// One job: timeline of recorded events, the actions this user may take now, consent and review.
@@ -29,7 +28,7 @@ class _JobScreenState extends State<JobScreen> {
     super.didChangeDependencies();
     if (_room == null && widget.live) {
       _room = RealtimeRoom(
-        baseUrl: apiUrl,
+        baseUrl: context.api.baseUrl,
         token: context.app.session!.token,
         room: 'job:${widget.jobId}',
         onEvent: (e, _) {

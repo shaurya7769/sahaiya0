@@ -86,3 +86,93 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release --no-web-resources-cdn
+
+  android:
+    # Builds the release APK, boots an Android emulator, and runs the end-to-end test on it
+    # against a live API with the seeded demo database. Tags named v* publish the APK as a release.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: sahaiya
+          POSTGRES_PASSWORD: sahaiya
+          POSTGRES_DB: sahaiya
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sahaiya"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sahaiya:sahaiya@localhost:5432/sahaiya?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Start the API with demo data
+        run: |
+          npm ci
+          cd apps/api
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+          npm run build
+          nohup node dist/main.js > ../../api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/api/v1/health && break; sleep 1; done
+      - name: Build release APK
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter build apk --release --dart-define=API_URL=http://10.0.2.2:3000
+          cp build/app/outputs/flutter-apk/app-release.apk ../../sahaiya.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sahaiya-android-apk
+          path: sahaiya.apk
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: End-to-end test on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: apps/mobile
+          script: |
+            flutter test integration_test --dart-define=API_URL=http://10.0.2.2:3000 -d emulator-5554
+            adb install -r ../../sahaiya.apk
+            adb shell monkey -p dev.sahaiya.sahaiya -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb exec-out screencap -p > ../../android-launch.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-e2e
+          path: |
+            android-launch.png
+            api.log
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp sahaiya.apk "sahaiya-${GITHUB_REF_NAME}.apk"
+          gh release create "$GITHUB_REF_NAME" "sahaiya-${GITHUB_REF_NAME}.apk" --title "SAHAIYA $GITHUB_REF_NAME" \
+            --notes "Android APK built and tested on an emulator by CI. Install it, then tap Server on the login screen and enter http://<laptop IP>:3000 (phone on the same Wi-Fi as the laptop running the API)."

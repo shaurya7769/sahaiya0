@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to the SAHAIYA API; release builds need this explicitly. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="sahaiya"
+        android:label="SAHAIYA"
+        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

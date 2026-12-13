@@ -30,6 +30,34 @@ class _LoginScreenState extends State<LoginScreen> {
     if (session != null) await context.app.signIn(session);
   }
 
+  Future<void> _editServer() async {
+    final app = context.app;
+    final field = TextEditingController(text: app.api.baseUrl);
+    final url = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('API server'),
+        content: TextField(
+          key: const Key('server-url'),
+          controller: field,
+          keyboardType: TextInputType.url,
+          decoration: const InputDecoration(
+            helperText: 'Emulator: http://10.0.2.2:3000\nPhone on the same Wi-Fi: http://<laptop IP>:3000',
+            helperMaxLines: 3,
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, field.text), child: const Text('Save')),
+        ],
+      ),
+    );
+    field.dispose();
+    if (url == null || Uri.tryParse(url.trim())?.hasScheme != true) return;
+    await app.setServer(url);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -113,6 +141,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
                           : Text(_register ? 'Create account' : 'Sign in'),
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    key: const Key('server'),
+                    onPressed: _editServer,
+                    icon: const Icon(Icons.dns_outlined, size: 18),
+                    label: Text('Server: ${context.api.baseUrl}', overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),
