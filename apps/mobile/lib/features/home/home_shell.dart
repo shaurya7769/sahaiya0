@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../admin/disputes_screen.dart';
+import '../assistant/ask_screen.dart';
 import '../discovery/discovery_screen.dart';
 import '../jobs/jobs_screen.dart';
 import '../provider/analytics_screen.dart';
@@ -38,12 +39,14 @@ class _HomeShellState extends State<HomeShell> {
         _Tab('Jobs', Icons.work_outline, () => const JobsScreen()),
         _Tab('Services', Icons.storefront_outlined, () => const ListingsScreen()),
         _Tab('Insights', Icons.insights_outlined, () => const AnalyticsScreen()),
+        _Tab('Ask', Icons.support_agent_outlined, () => const AskScreen()),
       ];
     }
     return [
       _Tab('Explore', Icons.search, () => const DiscoveryScreen()),
       _Tab('Requests', Icons.receipt_long_outlined, () => const MyRequestsScreen()),
       _Tab('Jobs', Icons.work_outline, () => const JobsScreen()),
+      _Tab('Ask', Icons.support_agent_outlined, () => const AskScreen()),
     ];
   }
 

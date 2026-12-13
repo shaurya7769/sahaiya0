@@ -146,3 +146,18 @@ class Listing {
   final bool published;
   final String? categoryName;
 }
+
+class Citation {
+  Citation.fromJson(Json j) : kind = j['kind'] as String, id = j['id'] as String, label = j['label'] as String;
+  final String kind, id, label;
+}
+
+class AssistantAnswer {
+  AssistantAnswer.fromJson(Json j)
+    : answer = j['answer'] as String,
+      refused = j['refused'] as bool,
+      citations = [for (final c in j['citations'] as List) Citation.fromJson(c as Json)];
+  final String answer;
+  final bool refused;
+  final List<Citation> citations;
+}

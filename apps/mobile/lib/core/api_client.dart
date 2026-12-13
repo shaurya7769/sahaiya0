@@ -133,4 +133,8 @@ class ApiClient {
   // Analytics and admin
   Future<Map<String, Metric>> analytics() async => (await _send('GET', '/me/analytics') as Json).map((k, v) => MapEntry(k, Metric.fromJson(v as Json)));
   Future<List<Job>> disputes() async => _list(await _send('GET', '/admin/disputes'), Job.fromJson);
+
+  // Bounded helper: answers from the caller's own records, with citations.
+  Future<AssistantAnswer> ask(String question) async =>
+      AssistantAnswer.fromJson(await _send('POST', '/assistant/ask', body: {'question': question}) as Json);
 }

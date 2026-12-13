@@ -6,6 +6,7 @@ import 'package:sahaiya/core/api_client.dart';
 import 'package:sahaiya/core/app_state.dart';
 import 'package:sahaiya/core/models.dart';
 import 'package:sahaiya/features/jobs/job_screen.dart';
+import 'package:sahaiya/features/assistant/ask_screen.dart';
 import 'package:sahaiya/features/provider/analytics_screen.dart';
 import 'package:sahaiya/features/requests/request_screen.dart';
 import 'package:sahaiya/main.dart';
@@ -185,5 +186,34 @@ void main() {
     expect(find.text('₹1,800'), findsOneWidget);
     expect(find.text('—'), findsOneWidget);
     expect(find.textContaining('from the ledger'), findsWidgets);
+  });
+
+  testWidgets('ask shows the answer with the records it cites, and refusals', (tester) async {
+    final s = FakeServer()
+      ..on('POST /assistant/ask', (req) {
+        final q = (jsonDecode(req.body) as Map<String, dynamic>)['question'] as String;
+        return q.startsWith('Cancel')
+            ? {'intent': 'refused', 'answer': "I can't take actions on your behalf.", 'citations': <Object>[], 'refused': true, 'reason': 'action'}
+            : {
+                'intent': 'status',
+                'answer': 'Your house cleaning job 2366c189 is scheduled.',
+                'refused': false,
+                'citations': [
+                  {'kind': 'job', 'id': 'job-1', 'label': 'Job 2366c189 (house cleaning)'},
+                ],
+              };
+      });
+    final state = await _state(s, roles: ['CUSTOMER']);
+    await tester.pumpWidget(_wrap(state, const Scaffold(body: AskScreen())));
+    await tester.tap(find.text('What is the status of my job?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your house cleaning job 2366c189 is scheduled.'), findsOneWidget);
+    expect(find.text('Job 2366c189 (house cleaning)'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('ask-field')), 'Cancel my job');
+    await tester.tap(find.byKey(const Key('ask-send')));
+    await tester.pumpAndSettle();
+    expect(find.text("I can't take actions on your behalf."), findsOneWidget);
+    expect(find.byIcon(Icons.block), findsOneWidget);
   });
 }

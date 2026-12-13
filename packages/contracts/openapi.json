@@ -989,6 +989,35 @@
           "admin"
         ]
       }
+    },
+    "/api/v1/assistant/ask": {
+      "post": {
+        "operationId": "AssistantController_ask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "assistant"
+        ]
+      }
     }
   },
   "info": {
@@ -1284,6 +1313,18 @@
           "storageKey",
           "sha256",
           "mimeType"
+        ]
+      },
+      "AskDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "example": "What is the status of my job?"
+          }
+        },
+        "required": [
+          "question"
         ]
       }
     }
