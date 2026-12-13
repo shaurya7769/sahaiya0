@@ -1,0 +1,22 @@
+# Local development database. PostGIS is PostgreSQL with geospatial support,
+# used for "providers near me" discovery (phase 2).
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: sahaiya
+      POSTGRES_PASSWORD: sahaiya
+      POSTGRES_DB: sahaiya
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - sahaiya-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sahaiya"]
+      interval: 5s
+      retries: 10
+    # Kept small on purpose: the dev PC is short on RAM.
+    mem_limit: 512m
+
+volumes:
+  sahaiya-db:

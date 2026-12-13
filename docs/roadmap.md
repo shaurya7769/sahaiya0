@@ -1,0 +1,13 @@
+# Roadmap
+
+| Phase | Scope | Done when |
+| --- | --- | --- |
+| 1. Foundation | Monorepo, CI, Prisma schema, job state machine, jobs API, seed | Lint, types, 18 tests and build pass in CI |
+| 2. Transaction core | JWT auth (argon2), categories and listings, PostGIS discovery, request, quote revisions, accept creates job, OpenAPI | A full request-to-review journey passes end-to-end tests |
+| 3. App | Flutter app for customer, provider, admin; generated Dart client; job timeline | Journey works on Android emulator and in the browser |
+| 4. Trust and analytics | WebSocket chat, reviews, consent + location gating, ledger, provider analytics, admin disputes and audit view | Every dashboard number reconciles to fixture events |
+| 5. Simulation | `apps/sim` replays job events in World Packs, exports run reports | Same seed gives the same run report |
+| 6. Bounded AI helper | Retrieval over the caller's own records with citations and refusals | Passes a 20-30 question evaluation set |
+| 7. Evaluation | Usability sessions, metrics from the synopsis, demo video, report | Ready for final review |
+
+Out of scope for the college build: real payments, live video, edge hardware, Isaac Sim, ROS 2.

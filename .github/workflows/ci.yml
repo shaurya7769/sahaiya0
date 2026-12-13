@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: sahaiya
+          POSTGRES_PASSWORD: sahaiya
+          POSTGRES_DB: sahaiya
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sahaiya"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sahaiya:sahaiya@localhost:5432/sahaiya?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma validate
+        working-directory: apps/api
+      - run: npx prisma migrate deploy
+        working-directory: apps/api
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

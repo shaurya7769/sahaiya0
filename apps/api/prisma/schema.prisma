@@ -1,0 +1,319 @@
+// SAHAIYA transaction core schema.
+// Design rules (see docs/architecture.md):
+// - Quotes are immutable revisions; acceptance points at one exact revision.
+// - Job status only changes through the state machine in src/jobs/job-state.ts,
+//   and every change writes a JobEvent and an AuditEvent in the same transaction.
+// - Money is stored in minor units (paise) as integers, never floats.
+// - Exact addresses are only revealed once a job is SCHEDULED (enforced in the API).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
+enum RequestStatus {
+  OPEN
+  QUOTED
+  ACCEPTED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum QuoteStatus {
+  PROPOSED
+  SUPERSEDED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum JobStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETION_SUBMITTED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+  RESOLVED
+}
+
+enum LedgerEntryType {
+  CUSTOMER_CHARGE
+  PROVIDER_PAYOUT
+  PLATFORM_FEE
+  REFUND
+  ADJUSTMENT
+}
+
+enum ConsentPurpose {
+  LOCATION_SHARING
+  PROOF_MEDIA
+  RESEARCH_DATA
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  phone        String?  @unique
+  displayName  String
+  passwordHash String
+  roles        Role[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  providerProfile  ProviderProfile?
+  requests         ServiceRequest[]  @relation("CustomerRequests")
+  customerJobs     Job[]             @relation("CustomerJobs")
+  messages         Message[]
+  reviewsWritten   Review[]          @relation("ReviewAuthor")
+  consents         ConsentRecord[]
+  auditEvents      AuditEvent[]
+}
+
+model ProviderProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  bio         String
+  // Declared service area: centre point + radius. Used for discovery, never the exact home address.
+  areaLat     Float
+  areaLng     Float
+  areaRadiusM Int
+  verifiedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  listings     ServiceListing[]
+  quotes       Quote[]
+  jobs         Job[]
+  reviews      Review[] @relation("ReviewSubject")
+}
+
+model ServiceCategory {
+  id       String           @id @default(uuid())
+  slug     String           @unique
+  name     String
+  listings ServiceListing[]
+  requests ServiceRequest[]
+}
+
+model ServiceListing {
+  id             String          @id @default(uuid())
+  providerId     String
+  provider       ProviderProfile @relation(fields: [providerId], references: [id])
+  categoryId     String
+  category       ServiceCategory @relation(fields: [categoryId], references: [id])
+  title          String
+  description    String
+  basePriceMinor Int
+  currency       String          @default("INR")
+  published      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  requests ServiceRequest[]
+
+  @@index([categoryId, published])
+}
+
+model ServiceRequest {
+  id           String          @id @default(uuid())
+  customerId   String
+  customer     User            @relation("CustomerRequests", fields: [customerId], references: [id])
+  categoryId   String
+  category     ServiceCategory @relation(fields: [categoryId], references: [id])
+  listingId    String?
+  listing      ServiceListing? @relation(fields: [listingId], references: [id])
+  description  String
+  // Approximate location for matching; exact address is stored separately and gated.
+  approxLat    Float
+  approxLng    Float
+  exactAddress String?
+  preferredAt  DateTime?
+  status       RequestStatus   @default(OPEN)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  quotes        Quote[]
+  conversation  Conversation?
+  job           Job?
+
+  @@index([status, categoryId])
+}
+
+// Each change to scope, price or time is a new row. Rows are never edited after PROPOSED,
+// except to move status to SUPERSEDED / ACCEPTED / REJECTED / EXPIRED.
+model Quote {
+  id             String          @id @default(uuid())
+  requestId      String
+  request        ServiceRequest  @relation(fields: [requestId], references: [id])
+  providerId     String
+  provider       ProviderProfile @relation(fields: [providerId], references: [id])
+  revision       Int
+  scope          String
+  amountMinor    Int
+  currency       String          @default("INR")
+  scheduledFor   DateTime
+  validUntil     DateTime
+  status         QuoteStatus     @default(PROPOSED)
+  idempotencyKey String          @unique
+  createdAt      DateTime        @default(now())
+
+  job Job?
+
+  @@unique([requestId, providerId, revision])
+}
+
+model Job {
+  id              String          @id @default(uuid())
+  requestId       String          @unique
+  request         ServiceRequest  @relation(fields: [requestId], references: [id])
+  acceptedQuoteId String          @unique
+  acceptedQuote   Quote           @relation(fields: [acceptedQuoteId], references: [id])
+  customerId      String
+  customer        User            @relation("CustomerJobs", fields: [customerId], references: [id])
+  providerId      String
+  provider        ProviderProfile @relation(fields: [providerId], references: [id])
+  status          JobStatus       @default(SCHEDULED)
+  // Optimistic concurrency: every transition must name the version it read.
+  version         Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  events        JobEvent[]
+  review        Review?
+  ledgerEntries LedgerEntry[]
+  evidence      EvidenceManifest[]
+
+  @@index([providerId, status])
+  @@index([customerId, status])
+}
+
+// Append-only history of every job transition. Analytics are derived from here.
+model JobEvent {
+  id             String    @id @default(uuid())
+  jobId          String
+  job            Job       @relation(fields: [jobId], references: [id])
+  fromStatus     JobStatus?
+  toStatus       JobStatus
+  action         String
+  actorId        String
+  actorRole      Role
+  note           String?
+  idempotencyKey String    @unique
+  createdAt      DateTime  @default(now())
+
+  @@index([jobId, createdAt])
+}
+
+model Conversation {
+  id        String         @id @default(uuid())
+  requestId String         @unique
+  request   ServiceRequest @relation(fields: [requestId], references: [id])
+  createdAt DateTime       @default(now())
+  messages  Message[]
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id])
+  body           String
+  // Optional link to the quote revision this message discusses.
+  quoteId        String?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+// Only one review per completed job, written by the customer.
+model Review {
+  id         String          @id @default(uuid())
+  jobId      String          @unique
+  job        Job             @relation(fields: [jobId], references: [id])
+  authorId   String
+  author     User            @relation("ReviewAuthor", fields: [authorId], references: [id])
+  providerId String
+  provider   ProviderProfile @relation("ReviewSubject", fields: [providerId], references: [id])
+  rating     Int
+  comment    String?
+  createdAt  DateTime        @default(now())
+}
+
+// Ledger-ready records. No real payment rail in the college scope.
+model LedgerEntry {
+  id             String          @id @default(uuid())
+  jobId          String
+  job            Job             @relation(fields: [jobId], references: [id])
+  type           LedgerEntryType
+  amountMinor    Int
+  currency       String          @default("INR")
+  idempotencyKey String          @unique
+  createdAt      DateTime        @default(now())
+
+  @@index([jobId])
+}
+
+model ConsentRecord {
+  id        String         @id @default(uuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  purpose   ConsentPurpose
+  // What the consent is bound to, e.g. a job id.
+  subjectId String
+  grantedAt DateTime       @default(now())
+  revokedAt DateTime?
+  expiresAt DateTime?
+
+  @@index([userId, purpose, subjectId])
+}
+
+// Media bytes live in object storage; this row is the policy-bound pointer.
+model EvidenceManifest {
+  id          String         @id @default(uuid())
+  jobId       String
+  job         Job            @relation(fields: [jobId], references: [id])
+  storageKey  String
+  sha256      String
+  mimeType    String
+  purpose     ConsentPurpose
+  consentId   String?
+  retainUntil DateTime
+  createdAt   DateTime       @default(now())
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  data       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+}
+
+// Transactional outbox: written with the state change, delivered by a worker later.
+model OutboxEvent {
+  id          String    @id @default(uuid())
+  type        String
+  payload     Json
+  createdAt   DateTime  @default(now())
+  publishedAt DateTime?
+
+  @@index([publishedAt])
+}

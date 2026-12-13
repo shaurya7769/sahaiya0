@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sahaiya.dev/schemas/job-event/v1",
+  "title": "JobStatusChanged",
+  "type": "object",
+  "required": ["type", "jobId", "from", "to", "action"],
+  "properties": {
+    "type": { "const": "job.status_changed" },
+    "jobId": { "type": "string", "format": "uuid" },
+    "from": { "$ref": "#/$defs/status" },
+    "to": { "$ref": "#/$defs/status" },
+    "action": {
+      "enum": ["start", "submitCompletion", "confirmCompletion", "requestRework", "cancel", "openDispute", "resolveDispute"]
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": ["SCHEDULED", "IN_PROGRESS", "COMPLETION_SUBMITTED", "COMPLETED", "CANCELLED", "DISPUTED", "RESOLVED"]
+    }
+  },
+  "additionalProperties": false
+}

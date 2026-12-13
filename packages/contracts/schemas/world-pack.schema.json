@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sahaiya.dev/schemas/world-pack/v1",
+  "title": "WorldPack",
+  "type": "object",
+  "required": ["id", "version", "units", "frame", "clock", "actors", "goal", "evaluator"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "string" },
+    "units": { "const": "metre" },
+    "frame": { "enum": ["ENU", "FLU"] },
+    "clock": {
+      "type": "object",
+      "required": ["stepHz", "seed"],
+      "properties": { "stepHz": { "type": "number", "exclusiveMinimum": 0 }, "seed": { "type": "integer" } }
+    },
+    "actors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "role"],
+        "properties": { "id": { "type": "string" }, "role": { "enum": ["customer", "provider", "robot", "obstacle"] } }
+      }
+    },
+    "goal": { "type": "string" },
+    "evaluator": {
+      "type": "object",
+      "required": ["metrics"],
+      "properties": { "metrics": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+    }
+  }
+}
