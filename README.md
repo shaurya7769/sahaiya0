@@ -13,7 +13,7 @@ future AI and robotic assistance can be evaluated safely.
 
 | Path | What | Status |
 | --- | --- | --- |
-| `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phase 1: schema, job state machine, jobs API |
+| `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phases 1-2 done: auth, catalog, discovery, quotes, jobs |
 | `apps/mobile` | Flutter app (Android + web), customer / provider / admin roles | Phase 3 |
 | `apps/sim` | Vite + Three.js + Rapier browser simulator | Phase 5 |
 | `packages/contracts` | JSON Schemas shared by all three | Started |
@@ -42,18 +42,22 @@ npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 `npm test` runs the exhaustive state-machine tests and, when `DATABASE_URL` is set, the
-PostgreSQL integration tests. CI runs everything on every push.
+PostgreSQL integration tests and the full HTTP journey test. CI runs everything on every push.
 
-## Try the job lifecycle
+## API
 
-Phase 1 identifies callers with `x-actor-id` / `x-actor-role` headers (replaced by JWT in phase 2;
-never deploy it like this). Use the ids printed by the seed:
+Interactive docs at `http://127.0.0.1:3000/api/docs` while the API runs. The machine-readable
+contract is `packages/contracts/openapi.json` (CI fails if it is out of date; regenerate with
+`npm run openapi -w apps/api`).
 
-```bash
-curl -X POST http://127.0.0.1:3000/api/v1/jobs/<jobId>/transitions \
-  -H 'content-type: application/json' -H 'idempotency-key: demo-1' \
-  -H 'x-actor-id: <providerUserId>' -H 'x-actor-role: PROVIDER' \
-  -d '{"action":"start","expectedVersion":0}'
-```
+| Area | Endpoints |
+| --- | --- |
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` (JWT bearer tokens, argon2id passwords) |
+| Catalog | `GET /categories`, `GET /discovery?category&lat&lng`, `GET /providers/:id`, `PUT /providers/me`, `POST /listings`, `PATCH /listings/:id` |
+| Requests and quotes | `POST /requests`, `GET /me/requests`, `GET /me/inbox`, `POST /requests/:id/quotes`, `POST /quotes/:id/accept` |
+| Jobs | `GET /me/jobs`, `GET /jobs/:id`, `POST /jobs/:id/transitions` |
+
+Seeded demo accounts (`customer@`, `provider@`, `admin@example.org`) use the password `sahaiya-demo-1`
+on a fresh database. Commands that change state need an `Idempotency-Key` header.
 
 See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/roadmap.md).

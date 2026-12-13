@@ -38,3 +38,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: OpenAPI contract is up to date
+        run: npm run openapi -w apps/api && git diff --exit-code packages/contracts/openapi.json

@@ -1,12 +1,24 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { Actor, availableActions, decideTransition, JobStatus } from './job-state';
+import { AuthUser } from '../common/auth-user';
+import { Actor, availableActions, decideTransition, JobStatus, Role } from './job-state';
+
+/**
+ * A user's role *in this job* comes from their relationship to it, not from what they claim:
+ * the job's customer acts as CUSTOMER, its provider as PROVIDER, anyone else only as ADMIN if they hold that role.
+ */
+export function roleInJob(user: AuthUser, job: { customerId: string; provider: { userId: string } }): Role | null {
+  if (user.id === job.customerId) return 'CUSTOMER';
+  if (user.id === job.provider.userId) return 'PROVIDER';
+  if (user.roles.includes('ADMIN')) return 'ADMIN';
+  return null;
+}
 
 export interface TransitionCommand {
   jobId: string;
   action: string;
-  actor: Actor;
+  user: AuthUser;
   /** The job version the client last read. Stale versions are rejected. */
   expectedVersion: number;
   /** Retrying with the same key returns the original result instead of applying twice. */
@@ -18,18 +30,28 @@ export interface TransitionCommand {
 export class JobsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async get(jobId: string, actor: Actor) {
+  async get(jobId: string, user: AuthUser) {
     const job = await this.prisma.job.findUnique({
       where: { id: jobId },
-      include: { provider: true, events: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        provider: { select: { id: true, userId: true, user: { select: { displayName: true } } } },
+        customer: { select: { id: true, displayName: true } },
+        acceptedQuote: true,
+        review: true,
+        events: { orderBy: { createdAt: 'asc' } },
+      },
     });
-    if (!job) throw new NotFoundException('Job not found');
-    const party =
-      actor.role === 'ADMIN' ||
-      (actor.role === 'CUSTOMER' && actor.id === job.customerId) ||
-      (actor.role === 'PROVIDER' && actor.id === job.provider.userId);
-    if (!party) throw new ForbiddenException('Not a party to this job');
-    return { ...job, availableActions: availableActions(job.status as JobStatus, actor.role) };
+    const role = job && roleInJob(user, job);
+    if (!job || !role) throw new NotFoundException('Job not found');
+    return { ...job, myRole: role, availableActions: availableActions(job.status as JobStatus, role) };
+  }
+
+  myJobs(user: AuthUser) {
+    return this.prisma.job.findMany({
+      where: { OR: [{ customerId: user.id }, { provider: { userId: user.id } }] },
+      include: { acceptedQuote: true, request: { select: { description: true, category: true } } },
+      orderBy: { updatedAt: 'desc' },
+    });
   }
 
   async transition(cmd: TransitionCommand) {
@@ -45,7 +67,10 @@ export class JobsService {
       const job = await tx.job.findUnique({ where: { id: cmd.jobId }, include: { provider: true } });
       if (!job) throw new NotFoundException('Job not found');
 
-      const decision = decideTransition(job.status as JobStatus, cmd.action, cmd.actor, {
+      const role = roleInJob(cmd.user, job);
+      if (!role) throw new NotFoundException('Job not found');
+      const actor: Actor = { id: cmd.user.id, role };
+      const decision = decideTransition(job.status as JobStatus, cmd.action, actor, {
         customerId: job.customerId,
         providerUserId: job.provider.userId,
       });
@@ -67,15 +92,15 @@ export class JobsService {
           fromStatus: job.status,
           toStatus: decision.to,
           action: cmd.action,
-          actorId: cmd.actor.id,
-          actorRole: cmd.actor.role,
+          actorId: actor.id,
+          actorRole: actor.role,
           note: cmd.note,
           idempotencyKey: cmd.idempotencyKey,
         },
       });
       await tx.auditEvent.create({
         data: {
-          actorId: cmd.actor.id,
+          actorId: actor.id,
           action: `job.${cmd.action}`,
           entityType: 'Job',
           entityId: job.id,

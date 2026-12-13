@@ -50,3 +50,15 @@ needs to be split out.
    `LedgerEntry`, so every number on a dashboard can be traced to recorded facts.
 
 See `docs/adr/` for the reasoning behind each technology choice.
+
+## Privacy rules implemented in phase 2
+
+- An open request shows providers a location rounded to about 1 km and no address.
+- The exact address is visible to the chosen provider only while the job is scheduled or in
+  progress, and a `LOCATION_SHARING` consent record is written when the customer accepts.
+- Discovery never returns a provider's area centre and rounds distance to 500 m steps, so a
+  provider's base cannot be triangulated.
+- Eligible providers are filtered first (category, published, area covers the customer);
+  ratings are shown but never used to hide an eligible provider.
+- Login returns the same error for an unknown email and a wrong password. Auth endpoints are
+  rate-limited to 10 requests a minute.

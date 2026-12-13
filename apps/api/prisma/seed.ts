@@ -1,5 +1,6 @@
 /* Synthetic demo data only. No real people, addresses or payments. */
 import { PrismaClient, Role } from '@prisma/client';
+import * as argon2 from 'argon2';
 
 const prisma = new PrismaClient();
 
@@ -18,21 +19,22 @@ async function main(): Promise<void> {
   }
   const cleaning = await prisma.serviceCategory.findUniqueOrThrow({ where: { slug: 'house-cleaning' } });
 
-  // Password hashes are placeholders; real auth arrives in phase 2.
+  // Demo accounts all use the password below. Never reuse it anywhere real.
+  const passwordHash = await argon2.hash('sahaiya-demo-1', { type: argon2.argon2id });
   const customer = await prisma.user.upsert({
     where: { email: 'customer@example.org' },
     update: {},
-    create: { email: 'customer@example.org', displayName: 'Demo Customer', passwordHash: '!', roles: [Role.CUSTOMER] },
+    create: { email: 'customer@example.org', displayName: 'Demo Customer', passwordHash, roles: [Role.CUSTOMER] },
   });
   const providerUser = await prisma.user.upsert({
     where: { email: 'provider@example.org' },
     update: {},
-    create: { email: 'provider@example.org', displayName: 'Demo Provider', passwordHash: '!', roles: [Role.PROVIDER] },
+    create: { email: 'provider@example.org', displayName: 'Demo Provider', passwordHash, roles: [Role.PROVIDER] },
   });
   await prisma.user.upsert({
     where: { email: 'admin@example.org' },
     update: {},
-    create: { email: 'admin@example.org', displayName: 'Demo Admin', passwordHash: '!', roles: [Role.ADMIN] },
+    create: { email: 'admin@example.org', displayName: 'Demo Admin', passwordHash, roles: [Role.ADMIN] },
   });
   const provider = await prisma.providerProfile.upsert({
     where: { userId: providerUser.id },

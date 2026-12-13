@@ -1,34 +1,45 @@
-import { BadRequestException, Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
-import { Actor } from './job-state';
-import { CurrentActor } from './actor';
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { IsIn, IsInt, IsOptional, IsString, Length, Min } from 'class-validator';
+import { AuthUser, CurrentUser } from '../common/auth-user';
+import { IdempotencyKey } from '../common/idempotency-key';
+import { TRANSITIONS } from './job-state';
 import { JobsService } from './jobs.service';
 
-interface TransitionBody {
-  action?: string;
-  expectedVersion?: number;
-  note?: string;
+const ACTIONS = [...new Set(TRANSITIONS.map((t) => t.action))];
+
+export class TransitionDto {
+  @ApiProperty({ enum: ACTIONS }) @IsIn(ACTIONS) action!: string;
+  @ApiProperty({ description: 'The job version you last read' }) @IsInt() @Min(0) expectedVersion!: number;
+  @ApiPropertyOptional() @IsOptional() @IsString() @Length(1, 1000) note?: string;
 }
 
-@Controller('jobs')
+@ApiTags('jobs')
+@ApiBearerAuth()
+@Controller()
 export class JobsController {
   constructor(private readonly jobs: JobsService) {}
 
-  @Get(':id')
-  get(@Param('id') id: string, @CurrentActor() actor: Actor) {
-    return this.jobs.get(id, actor);
+  @Get('me/jobs')
+  mine(@CurrentUser() user: AuthUser) {
+    return this.jobs.myJobs(user);
   }
 
-  @Post(':id/transitions')
+  @Get('jobs/:id')
+  get(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.jobs.get(id, user);
+  }
+
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @HttpCode(200)
+  @Post('jobs/:id/transitions')
   transition(
-    @Param('id') id: string,
-    @Body() body: TransitionBody,
-    @Headers('idempotency-key') idempotencyKey: string | undefined,
-    @CurrentActor() actor: Actor,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: TransitionDto,
+    @IdempotencyKey() idempotencyKey: string,
+    @CurrentUser() user: AuthUser,
   ) {
-    if (!body?.action || typeof body.expectedVersion !== 'number') {
-      throw new BadRequestException('action and expectedVersion are required');
-    }
-    if (!idempotencyKey) throw new BadRequestException('Idempotency-Key header is required');
-    return this.jobs.transition({ jobId: id, action: body.action, expectedVersion: body.expectedVersion, idempotencyKey, actor, note: body.note });
+    if (!body) throw new BadRequestException('Body required');
+    return this.jobs.transition({ jobId: id, action: body.action, expectedVersion: body.expectedVersion, idempotencyKey, user, note: body.note });
   }
 }
