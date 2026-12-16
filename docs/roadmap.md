@@ -9,5 +9,6 @@
 | 5. Simulation | `apps/sim` replays job events in World Packs, exports run reports | Same seed gives the same run report | Done (viewer verified live against the API) |
 | 6. Bounded AI helper | Retrieval over the caller's own records with citations and refusals | Passes a 20-30 question evaluation set | Done (30/30 cases, see docs/assistant.md) |
 | 7. Evaluation | Usability sessions, metrics from the synopsis, demo video, report | Ready for final review | Harness, results and usability kit done (docs/evaluation.md); demo guide in docs/demo-guide.md. Usability sessions and demo video are for the team to run |
+| 8. Sim Studio | Web app: prompt-to-scene and prompt-to-robot (own API keys), NVIDIA asset library + USD bridge, imports (3D, media, projects, World Packs), robot builder, Rapier physics, PPO reinforcement learning, exports for every part | Exports load in MuJoCo and OpenUSD; Python env matches the browser env; PPO reaches the goal in tests | Done (apps/studio, tools/usd-bridge) |
 
 Out of scope for the college build: real payments, live video, edge hardware, Isaac Sim, ROS 2.
