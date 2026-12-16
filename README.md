@@ -16,6 +16,8 @@ future AI and robotic assistance can be evaluated safely.
 | `apps/api` | NestJS + Prisma + PostgreSQL/PostGIS transaction core | Phases 1, 2, 4 and 6 done: auth, discovery, quotes, jobs, chat, trust, ledger, analytics, admin, bounded helper |
 | `apps/mobile` | Flutter app (Android + web), customer / provider / admin roles | Phase 3 done |
 | `apps/sim` | Vite + Three.js + Rapier simulator that replays recorded jobs in World Packs | Phase 5 done |
+| `apps/studio` | Sim Studio web app: prompt-built environments, NVIDIA assets, robot builder, imports, reinforcement learning, export to USD/URDF/SDF/MJCF/GLB and more | New |
+| `tools/usd-bridge` | Local OpenUSD to GLB bridge (usd-core) for full NVIDIA Isaac Sim assets | New |
 | `packages/contracts` | OpenAPI contract, job event and World Pack JSON Schemas | Done |
 | `docs` | Architecture, ADRs, roadmap, [evaluation results](docs/evaluation.md), [demo guide](docs/demo-guide.md), [helper design](docs/assistant.md) | Done |
 
@@ -62,6 +64,20 @@ npm run sim:replay -- --pack home-cleaning-2bhk --job jobs/completed.json   # he
 ```
 
 ![Simulator replaying a completed cleaning job from the API](docs/screenshots/simulator.png)
+
+## Run Sim Studio
+
+```bash
+npm run studio:dev                    # http://127.0.0.1:5190
+python tools/usd-bridge/server.py     # optional: full NVIDIA USD assets (pip install -r tools/usd-bridge/requirements.txt)
+```
+
+Describe an environment, pull in NVIDIA robots and props, import your own models and media, build
+a robot, train it with PPO in the browser, and export each part (OpenUSD with physics, URDF, SDF,
+MJCF, World Pack, GLB/glTF/OBJ/STL/PLY/USDZ, a Python Gymnasium env). API keys stay in the browser.
+Details in [apps/studio/README.md](apps/studio/README.md).
+
+![Sim Studio with a trained policy driving the robot](docs/screenshots/studio.png)
 
 ## Verify
 

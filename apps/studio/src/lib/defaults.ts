@@ -151,7 +151,7 @@ export function defaultRlConfig(): RlConfig {
     dt: 0.1,
     rewards: { progress: 1.0, success: 10, collision: -5, step: -0.01, turn: -0.002 },
     ppo: {
-      iterations: 60,
+      iterations: 120,
       envs: 8,
       stepsPerEnv: 256,
       epochs: 4,

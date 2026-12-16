@@ -1,0 +1,87 @@
+# SAHAIYA Sim Studio
+
+A browser app for building simulation environments and robots, pulling in NVIDIA assets,
+training robots with reinforcement learning, and exporting every part to the formats robotics
+tools use. It runs on any Windows, macOS or Linux PC with a recent Chrome or Edge; nothing to
+install except Node for the dev server.
+
+```bash
+npm install
+npm run studio:dev          # http://127.0.0.1:5190
+```
+
+Optional, for full NVIDIA Isaac Sim assets (USD with references, payloads and instancing):
+
+```bash
+pip install -r tools/usd-bridge/requirements.txt
+python tools/usd-bridge/server.py   # http://127.0.0.1:8765, the studio finds it automatically
+```
+
+![Sim Studio with a trained policy driving the robot](../../docs/screenshots/studio.png)
+
+## What you can do
+
+| Area | Where | Details |
+| --- | --- | --- |
+| Build a scene from a prompt | Prompt tab | Claude, NVIDIA NIM, any OpenAI-compatible endpoint, or Ollama return a checked layout (room, objects, sizes, physics, RL roles, robot). Offline keyword templates work without a key. NVIDIA catalogue items and HDRI lighting are pulled in by name. |
+| Edit by hand | Scene tab, viewport, Inspect tab | Primitives, lights, goals, media screens; move/rotate/scale gizmo (W/E/R), undo/redo, duplicate, hide; materials, textures from imported images or videos. |
+| NVIDIA assets | NVIDIA tab | Featured robots and props (Jackal, Franka, Spot, Unitree G1, KLT bin, ...), and a browser over NVIDIA's public Omniverse / Isaac Sim 6.3 and 5.1 library (Robots, Props, SimReady, Environments, People, Sensors, Skies) with thumbnails. Streamed on demand, never copied into the repo. |
+| Import | Library tab or drop on the viewport | GLB, glTF (+bin and textures), OBJ (+MTL), FBX, STL, PLY, Collada, USD/USDA/USDC/USDZ, URDF with its meshes, zips of these, URLs. Media: PNG/JPG/WebP, HDR/EXR (lighting), MP4/WebM (background or screens), audio. Projects, `.sahaiya.zip` bundles, World Packs from `apps/sim`, policy JSON. |
+| Robots | Inspect tab with a robot selected | Differential or static base, 2 or 4 wheels, lidar, camera, IMU, an arm with 1 to 6 links and joint sliders. Edit by prompt too ("warehouse AMR with a 4-link arm"). |
+| Physics | ▶ Simulate | Rapier physics, dynamic objects fall and get pushed, drive the selected robot with W A S D. |
+| Reinforcement learning | Learn tab | PPO in a Web Worker, no GPU: the robot learns to reach the goal from lidar while avoiding obstacles. Live learning curve, greedy evaluation, ▶ Policy shows it driving with its lidar rays. |
+| Export | Export tab | See below. "Export every part in every format" writes one zip with all of it. |
+| API keys | Settings | Kept in this browser only (this tab unless you tick Remember). Sent only to the provider you choose, never written into projects or exports. |
+
+## Export formats
+
+| Part | Formats |
+| --- | --- |
+| Whole scene (meshes) | GLB, glTF, OBJ, STL, PLY, USDZ |
+| Simulators | OpenUSD `.usda` with UsdPhysics (rigid bodies, colliders, mass, physics materials, robot articulations with joints and drives) for NVIDIA Isaac Sim / Omniverse; SDF world for Gazebo; MJCF for MuJoCo; World Pack JSON for `apps/sim` |
+| Each robot | URDF (ROS 2, Isaac Sim URDF importer), SDF model with Gazebo sensors and diff-drive plugin, MJCF with actuators, rangefinder lidar, IMU and camera, USDA articulation, GLB, spec JSON |
+| Selected object | GLB, glTF, OBJ, STL, PLY, USDZ, USDA |
+| Reinforcement learning | Policy JSON (MLP weights), training CSV, environment spec JSON, `sahaiya_nav.py` (Gymnasium env identical to the browser one, NumPy policy runner, ONNX export with PyTorch, Stable-Baselines3 training) |
+| Project | Project JSON, `.sahaiya.zip` bundle with every imported file |
+| Capture | PNG screenshot, WebM video recording, original media files |
+
+Simulator formats are Z-up in metres with REP 103 axes (robots face +X); the studio itself is
+Y-up like three.js and converts on export.
+
+## How the pieces fit
+
+```
+prompt ──> model (your key) ──> SceneSpec / RobotPatch ──> validate + clamp ──> entities
+NVIDIA bucket (S3, CORS) ──> USD bridge (usd-core -> GLB) or TinyUSDZ / three.js ──> viewport
+entities ──> three.js viewport ── Rapier physics (Simulate)
+         └─> top-down NavEnv (rl/env.ts) ──> PPO worker ──> policy ──> playback / exports
+         └─> exporters (export/*.ts) ──> URDF, SDF, MJCF, USDA, World Pack, meshes, Python
+```
+
+Source map: `src/engine` (viewport, physics), `src/assets` (loaders, NVIDIA, USD bridge client,
+media), `src/robot` (link model shared by viewport and exporters), `src/rl` (env, PPO, worker,
+playback, scene-to-env), `src/ai` (schemas, providers, offline templates, apply), `src/export`,
+`src/ui`.
+
+## Tests
+
+```bash
+npm run studio:test                                     # RL env, PPO learns, exporters, World Pack round trip
+SAHAIYA_EXPORT_DIR=/tmp/sx npx vitest run test/export.test.ts   # in apps/studio
+pip install mujoco usd-core numpy gymnasium
+python apps/studio/scripts/check-exports.py /tmp/sx     # MuJoCo loads + steps MJCF/URDF, OpenUSD reads UsdPhysics, SDF parses,
+                                                        # Python env replays the TypeScript trajectory exactly
+```
+
+CI runs both.
+
+## Notes and limits
+
+- NVIDIA NIM's API does not allow direct browser calls, so the dev server proxies `/proxy/nim`
+  to `integrate.api.nvidia.com`. A static deployment needs the same proxy.
+- Without the USD bridge, URDF, HDRI, USDZ and simple USD files load in the browser; most Isaac
+  Sim robots and props need the bridge because they compose many files.
+- The RL task is 2D navigation on the floor plan (the same model the robot uses in Simulate).
+  For contact-rich manipulation, export to MJCF or USD and train in MuJoCo or Isaac Lab.
+- NVIDIA content is used under NVIDIA's Omniverse content license and is streamed, not
+  redistributed.
