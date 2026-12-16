@@ -158,6 +158,18 @@ async function loadAsset(rec: AssetRecord, opts: { bridgeUrl: string; bridgeOnli
 }
 
 async function loadUrdf(url: string, manager: THREE.LoadingManager): Promise<THREE.Object3D> {
+  // Count outstanding loads ourselves: URDFLoader returns before its meshes finish.
+  let pending = 0;
+  const start = manager.itemStart.bind(manager);
+  const end = manager.itemEnd.bind(manager);
+  manager.itemStart = (u: string) => {
+    pending++;
+    start(u);
+  };
+  manager.itemEnd = (u: string) => {
+    pending--;
+    end(u);
+  };
   const loader = new URDFLoader(manager);
   loader.parseCollision = false;
   const robot = await new Promise<THREE.Object3D>((resolve, reject) => {
@@ -165,8 +177,8 @@ async function loadUrdf(url: string, manager: THREE.LoadingManager): Promise<THR
   });
   // URDF is Z-up; wait for meshes (they load after the robot object is returned).
   await new Promise((r) => {
-    if ((manager as unknown as { itemsTotal?: number }).itemsTotal === 0) r(null);
     manager.onLoad = () => r(null);
+    if (pending <= 0) r(null);
     setTimeout(() => r(null), 20000);
   });
   robot.rotation.x = -Math.PI / 2;
