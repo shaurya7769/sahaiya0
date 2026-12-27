@@ -79,7 +79,7 @@ class AccountScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'SAHAIYA 0.2.0',
+          'SAHAIYA 0.2.1',
           textAlign: TextAlign.center,
           style: t.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),

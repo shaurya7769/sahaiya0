@@ -137,6 +137,9 @@ jobs:
           flutter pub get
           flutter build apk --release --dart-define=API_URL=http://10.0.2.2:3000
           cp build/app/outputs/flutter-apk/app-release.apk ../../sahaiya.apk
+          # Web build for running on a laptop: it calls the API on the machine that served it.
+          flutter build web --release --no-web-resources-cdn
+          (cd build/web && zip -qr ../../../../sahaiya-web.zip .)
       - uses: actions/upload-artifact@v4
         with:
           name: sahaiya-android-apk
@@ -178,8 +181,8 @@ jobs:
           VERSION="v$(grep '^version:' apps/mobile/pubspec.yaml | sed 's/version: *//; s/+.*//')"
           if gh release view "$VERSION" > /dev/null 2>&1; then echo "$VERSION already published"; exit 0; fi
           cp sahaiya.apk "sahaiya-$VERSION.apk"
-          gh release create "$VERSION" "sahaiya-$VERSION.apk" android-launch.png --target "$GITHUB_SHA" --title "SAHAIYA $VERSION" \
-            --notes "Android APK built by CI and tested end to end on an Android 14 emulator against the live API. Install it, then tap Server on the login screen and enter http://<laptop IP>:3000 (phone on the same Wi-Fi as the laptop running the API with HOST=0.0.0.0)."
+          gh release create "$VERSION" "sahaiya-$VERSION.apk" sahaiya-web.zip android-launch.png --target "$GITHUB_SHA" --title "SAHAIYA $VERSION" \
+            --notes "Android APK built by CI and tested end to end on an Android 14 emulator against the live API. Android: install the APK, tap the settings icon on the sign-in screen and enter http://<laptop IP>:3000. Any phone or laptop browser: unzip sahaiya-web.zip on the machine running the API, start the API with WEB_DIR pointing at it, and open http://<laptop IP>:3000. See docs/deploy.md."
 
   studio:
     runs-on: ubuntu-latest
