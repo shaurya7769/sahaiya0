@@ -180,3 +180,24 @@ jobs:
           cp sahaiya.apk "sahaiya-$VERSION.apk"
           gh release create "$VERSION" "sahaiya-$VERSION.apk" android-launch.png --target "$GITHUB_SHA" --title "SAHAIYA $VERSION" \
             --notes "Android APK built by CI and tested end to end on an Android 14 emulator against the live API. Install it, then tap Server on the login screen and enter http://<laptop IP>:3000 (phone on the same Wi-Fi as the laptop running the API with HOST=0.0.0.0)."
+
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run typecheck -w apps/studio
+      - name: Unit tests (RL env, PPO learns, exporters) and export fixtures
+        run: SAHAIYA_EXPORT_DIR=${{ runner.temp }}/studio-exports npm run studio:test
+      - name: Exports load in MuJoCo and OpenUSD, Python env matches the browser env
+        run: |
+          pip install mujoco usd-core numpy gymnasium
+          python apps/studio/scripts/check-exports.py ${{ runner.temp }}/studio-exports
+      - run: npm run studio:build
