@@ -5,6 +5,18 @@ import type { EnvironmentSettings, Project } from '../types';
 import { checkScenario } from '../scenarios/checks';
 import { drawMap } from '../export/navmap';
 import { LIBRARY_LICENSE } from '../scenarios/plan';
+import { PROBLEMS, PRECEDENTS, type RealCase } from '../scenarios/problems';
+import { openScenario } from './Welcome';
+import type { InstanceKind } from '../scenarios/instances';
+
+function CaseNote({ c, label }: { c: RealCase; label: string }) {
+  return (
+    <p className="real-case">
+      <b>{label}: {c.where}, {c.year}.</b> {c.what}{' '}
+      <a href={c.source} target="_blank" rel="noreferrer noopener">Source</a>
+    </p>
+  );
+}
 
 function ScenarioSection({ p }: { p: Project }) {
   const sc = p.scenario!;
@@ -17,6 +29,21 @@ function ScenarioSection({ p }: { p: Project }) {
   return (
     <Section title={`Scenario: ${sc.title}`}>
       <p className="hint">{sc.purpose}</p>
+      {PRECEDENTS[sc.id] && <CaseNote c={PRECEDENTS[sc.id]} label="Real deployment this world mirrors" />}
+      {sc.problem && <p className="problem-now"><b>⚠ Problem: {sc.problem.label}.</b> {sc.problem.about}</p>}
+      {sc.problem && (() => { const r = PROBLEMS[sc.id]?.find((d) => d.id === sc.problem!.id)?.real; return r ? <CaseNote c={r} label="Recreates a real incident" /> : null; })()}
+      {(PROBLEMS[sc.id]?.length ?? 0) > 0 && (
+        <div className="problem-list">
+          <div className="sub-name">Real-life problems in this world (★ recreates a documented incident)</div>
+          {PROBLEMS[sc.id].map((d) => (
+            <button key={d.id} className={sc.problem?.id === d.id ? 'chip on' : 'chip'} title={d.about}
+              onClick={() => openScenario(sc.id, (sc.instance?.kind ?? 'standard') as InstanceKind, sc.instance?.seed ?? 1, d.id)}>
+              {d.real ? `★ ${d.label}` : d.label}
+            </button>
+          ))}
+          {sc.problem && <button className="chip" onClick={() => openScenario(sc.id, (sc.instance?.kind ?? 'standard') as InstanceKind, sc.instance?.seed ?? 1)}>No problem</button>}
+        </div>
+      )}
       <canvas ref={canvas} className="map-preview" title="Occupancy map as the robot's lidar sees it (green: first task, orange: tasks, blue: dock)" />
       <h4 className={bad ? 'checks-bad' : 'checks-ok'}>{bad ? `${bad} design check${bad > 1 ? 's' : ''} failing` : 'All design checks pass'}</h4>
       <ul className="checks">

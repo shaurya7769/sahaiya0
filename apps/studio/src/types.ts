@@ -269,6 +269,8 @@ export interface ScenarioMeta {
   subclass?: string;
   /** Objects the robot uses, and where it stands to use them (scene coordinates). */
   functions?: ScenarioFunction[];
+  /** A real-life problem added to the world (see scenarios/problems.ts). */
+  problem?: { id: string; kind: string; label: string; about: string };
   /** Which instance of the world this is (see scenarios/instances.ts). */
   instance?: { kind: string; seed: number; people: number; clutter: number };
   /** Outer extent of the site in scene coordinates; RL episodes stay inside it. */

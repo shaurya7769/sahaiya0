@@ -208,3 +208,12 @@ code { background: #f2f4f7; padding: 1px 4px; border-radius: 4px; font-size: 12p
 .checks-ok { color: #16a34a; margin: 6px 0 0; font-size: 13px; }
 .checks-bad { color: #dc2626; margin: 6px 0 0; font-size: 13px; }
 .notes { font-size: 12px; color: var(--muted); padding-left: 16px; }
+
+.prob-tag { font-size: 11px !important; color: #b54708 !important; }
+.chip.on.warn { background: #f79009; border-color: #f79009; }
+.problem-now { background: #fffaeb; border: 1px solid #fedf89; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #93370d; }
+.real-tag { font-size: 11px !important; color: #175cd3 !important; }
+.real-case { background: #eff8ff; border: 1px solid #b2ddff; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #194185; }
+.real-case a { color: #175cd3; font-weight: 600; }
+.problem-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.problem-list .sub-name { width: 100%; }
