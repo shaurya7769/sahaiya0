@@ -173,7 +173,7 @@ export function App() {
       </div>
       {settings && <SettingsDialog onClose={() => setSettings(false)} />}
       {help && <Help onClose={() => setHelp(false)} />}
-      {welcome && <Welcome onClose={closeWelcome} onPrompt={() => { setLeft('prompt'); setPanels('left'); }} onNvidia={() => { setLeft('nvidia'); setPanels('left'); }} />}
+      {welcome && <Welcome onClose={closeWelcome} onPrompt={() => { setLeft('prompt'); setPanels('left'); }} onNvidia={() => { setLeft('nvidia'); setPanels('left'); }} onTrain={() => { setRight('learn'); setPanels('right'); }} />}
     </div>
   );
 }

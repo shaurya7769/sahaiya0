@@ -1,0 +1,159 @@
+{
+ "id": "kitchen-l",
+ "version": "2.0.0",
+ "title": "L-shaped kitchen",
+ "category": "kitchen-l",
+ "source": "SAHAIYA Sim Studio scenario \"L-shaped kitchen for a cooking robot\", furnished with NVIDIA SimReady assets",
+ "units": "metre",
+ "frame": "ENU",
+ "clock": {
+  "stepHz": 20,
+  "seed": 7
+ },
+ "size": {
+  "w": 4.6,
+  "d": 4.2
+ },
+ "start": {
+  "x": 1.7,
+  "z": 3.5
+ },
+ "site": {
+  "x": 1.7,
+  "z": 3.5
+ },
+ "taskPoints": [
+  {
+   "x": 1.35,
+   "z": 1.08,
+   "label": "Fridge",
+   "dwellS": [
+    60,
+    120
+   ]
+  },
+  {
+   "x": 2.8,
+   "z": 1.4,
+   "label": "Prep counter",
+   "dwellS": [
+    600,
+    900
+   ]
+  },
+  {
+   "x": 1.4,
+   "z": 3.2,
+   "label": "Hob",
+   "dwellS": [
+    900,
+    1500
+   ]
+  },
+  {
+   "x": 1.4,
+   "z": 2.1,
+   "label": "Sink",
+   "dwellS": [
+    300,
+    600
+   ]
+  },
+  {
+   "x": 3.3,
+   "z": 3.45,
+   "label": "Table",
+   "dwellS": [
+    120,
+    300
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "x": 2.3,
+   "z": 0.1,
+   "w": 4.6,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 1"
+  },
+  {
+   "x": 2.3,
+   "z": 4.1,
+   "w": 4.6,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 2"
+  },
+  {
+   "x": 0.1,
+   "z": 2.1,
+   "w": 0.2,
+   "d": 4,
+   "h": 2.7,
+   "label": "Wall 3"
+  },
+  {
+   "x": 4.5,
+   "z": 1.45,
+   "w": 0.2,
+   "d": 2.7,
+   "h": 2.7,
+   "label": "Wall 4"
+  },
+  {
+   "x": 4.5,
+   "z": 3.9,
+   "w": 0.2,
+   "d": 0.4,
+   "h": 2.7,
+   "label": "Wall 5"
+  },
+  {
+   "x": 2.85,
+   "z": 0.56,
+   "w": 3.023,
+   "d": 0.68,
+   "h": 0.927,
+   "label": "Prep counter"
+  },
+  {
+   "x": 0.588,
+   "z": 1.08,
+   "w": 0.736,
+   "d": 0.907,
+   "h": 1.735,
+   "label": "Refrigerator"
+  },
+  {
+   "x": 0.525,
+   "z": 2.65,
+   "w": 0.611,
+   "d": 1.822,
+   "h": 1.213,
+   "label": "Sink and hob module"
+  },
+  {
+   "x": 3.3,
+   "z": 2.5,
+   "w": 1,
+   "d": 0.8,
+   "h": 0.75,
+   "label": "Breakfast table"
+  }
+ ],
+ "actors": [
+  {
+   "id": "provider",
+   "role": "robot",
+   "radiusM": 0.382,
+   "speedMps": 0.5
+  }
+ ],
+ "goal": "A mobile manipulator takes ingredients from the fridge, preps on the long run, cooks on the hob, washes the pan and serves to the breakfast table.",
+ "evaluator": {
+  "minClearanceM": 0.05,
+  "maxTaskTimeS": 3900
+ }
+}

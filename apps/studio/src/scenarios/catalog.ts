@@ -4,15 +4,35 @@
 // Plan coordinates: x east, y south, metres, origin at the north-west outer corner.
 
 import type { Project } from '../types';
-import { Plan, buildPlan } from './plan';
+import { Plan } from './plan';
+import { buildInstance, type InstanceKind } from './instances';
+import { canteen, classroom, computerLab, libraryStacks, restroomBlock } from './worlds/campus';
+import { assemblyCell, convenienceStore, maintenanceWorkshop, operatingTheatre } from './worlds/work';
+import { carPark, footpathDelivery, zebraCrossing } from './worlds/outdoor';
+import { accessibleWashroom, kitchenIsland, kitchenL, studioFlat, wetBath } from './worlds/residential';
 
 export interface ScenarioInfo {
   id: string;
   title: string;
   summary: string;
   robot: string;
+  /** Environment class and subclass, e.g. Residential / Kitchen. */
+  cls: EnvClass;
+  sub: string;
   build: () => Plan;
 }
+
+export type EnvClass = 'Residential' | 'Road and outdoor' | 'Campus' | 'Healthcare' | 'Commercial' | 'Industrial';
+
+/** The environment classes in display order, with what each covers. */
+export const CLASSES: { name: EnvClass; about: string }[] = [
+  { name: 'Residential', about: 'Homes: apartments, kitchens, washrooms' },
+  { name: 'Road and outdoor', about: 'Streets, footpaths, car parks' },
+  { name: 'Campus', about: 'College teaching rooms, library, canteen, public washrooms' },
+  { name: 'Healthcare', about: 'Wards and operating theatres' },
+  { name: 'Commercial', about: 'Offices and shops' },
+  { name: 'Industrial', about: 'Warehouses, assembly cells, workshops' },
+];
 
 const WOOD = '#c9a77c';
 const WOOD_DARK = '#8a6a4f';
@@ -230,7 +250,7 @@ function warehouse(): Plan {
   rowFace(11.39 + 0.655, 'S', 'E');
   const end = 1.4 + 5 * 2.45;
   for (const y of [5.77, 11.39]) p.put('rail-guard', end + 0.2, y, 90, { name: 'Rack end guard' });
-  for (const y of [0.79, 5.77, 11.39]) p.put('extinguisher-stand', end + 0.75, y, 0);
+  for (const y of [0.79, 5.77, 11.39]) p.put('extinguisher-stand', end + 1.6, y, 0);
   // aisle edge markings
   for (const y of [1.55, 4.36, 7.18, 9.98, 12.8]) p.line(1.4, y, end, y);
   p.line(end + 1.0, 0.4, end + 1.0, 12.8, '#2e9e5b', 0.12);
@@ -244,8 +264,8 @@ function warehouse(): Plan {
   p.put('pallet-jack', 1.2, 15.5, 90);
   // Packing line
   p.put('conveyor', 19.0, 3.0, 0).put('conveyor', 21.0, 3.0, 0).put('conveyor', 23.0, 3.0, 0);
-  p.put('packing-table', 19.2, 5.6, 0).put('packing-table', 22.6, 5.6, 0);
-  p.put('box', 19.0, 5.6, 0, { elev: 0.994, obstacle: false }).put('box', 22.4, 5.5, 0, { elev: 0.994, obstacle: false });
+  p.put('packing-table', 19.2, 6.0, 0).put('packing-table', 22.6, 6.0, 0);
+  p.onTop('box', 19.0, 6.0, 0.994).onTop('box', 22.4, 5.9, 0.994);
   p.put('luggage-cart', 25.0, 6.5, 0, { name: 'Tote trolley' });
   p.against('lockers', 'N', 0.125, 24.85).against('lockers', 'N', 0.125, 23.8);
   p.put('crate-blue', 17.9, 7.6, 0).put('crate-blue', 18.6, 7.6, 0);
@@ -275,7 +295,7 @@ function hospitalWard(): Plan {
     start: { x: 14.2, y: 9.1, rot: 0 },
     notes: [
       'Six-bed bay 11 x 7.6 m with beds on 3.6 m centres, the bed-space width in the UK Health Building Note HBN 04-01, heads to the walls and about 2.3 m between the bed ends.',
-      'Each bed space has a bed head services unit, bedside locker, IV pole and visitor chair, with privacy screens between beds.',
+      'Each bed space has a bed head services unit, bedside locker, IV pole and visitor chair, curtained from ceiling tracks; two mobile privacy screens are parked in the corridor so bedsides stay reachable.',
       'The bay door is 1.4 m so a bed can be wheeled out, the nurse station door 1.6 m; the corridor is 2.8 m clear.',
       'Nurse station with desks, drug cabinets, medical and computer carts, cleaning and waste trolleys; the pharmacy point is the first drug cabinet.',
       'Beds, units, screens, chairs, carts and cabinets are NVIDIA SimReady assets.',
@@ -297,11 +317,11 @@ function hospitalWard(): Plan {
     p.against('hospital-bed', 'S', 7.54, x, { name: `Bed ${i + 4}`, gap: 0.3 });
     p.put('bed-head-unit', x, 7.12, 180, { obstacle: false, elev: 0.3, name: `Bed ${i + 4} head unit` });
     p.against('bedside-table', 'S', 7.54, x + 0.85, { name: `Bed ${i + 4} locker` });
-    p.put('iv-pole', x + 0.95, 6.75, 0, { name: `Bed ${i + 4} IV pole` });
-    p.put('visitor-chair', x + 0.95, 5.6, -90, { name: `Bed ${i + 4} visitor chair` });
+    p.put('iv-pole', x - 0.95, 6.75, 0, { name: `Bed ${i + 4} IV pole` });
+    p.put('visitor-chair', x - 0.95, 5.6, 90, { name: `Bed ${i + 4} visitor chair` });
   });
-  for (const x of [3.65, 7.25]) p.put('privacy-screen', x, 1.6, 90, { name: 'Privacy screen' });
-  p.put('privacy-screen', 3.65, 6.0, 90, { name: 'Privacy screen' });
+  // Bed spaces are curtained from ceiling tracks; the mobile screens are parked in the corridor.
+  for (const x of [1.7, 7.0]) p.against('privacy-screen', 'S', 10.5, x, { name: 'Privacy screen (parked)' });
   // Nurse station (inner x 11.06-16.9, y 0.1-7.54)
   p.against('drug-cabinet', 'N', 0.1, 12.0, { name: 'Drug cabinet (pharmacy point)' }).against('drug-cabinet', 'N', 0.1, 12.95).against('drug-cabinet', 'N', 0.1, 13.9);
   p.against('desk', 'E', 16.9, 2.6, { name: 'Nurse desk' }).against('desk', 'E', 16.9, 4.45, { name: 'Nurse desk' });
@@ -309,9 +329,9 @@ function hospitalWard(): Plan {
   p.put('monitor', 16.6, 2.6, -90, { elev: 0.76, obstacle: false }).put('monitor', 16.6, 4.45, -90, { elev: 0.76, obstacle: false });
   p.put('medical-cart', 11.8, 4.3, 90).put('computer-cart', 11.7, 5.6, 90);
   p.against('washbasin', 'W', 11.06, 2.6, { elev: 0.42, obstacle: false });
-  p.put('cleaning-trolley', 16.3, 6.8, 0).put('trash-trolley', 15.2, 6.9, 0);
+  p.put('cleaning-trolley', 16.3, 6.8, 180).put('trash-trolley', 15.2, 6.9, 180);
   // Corridor (inner y 7.66-10.5)
-  p.against('wheelchair', 'S', 10.5, 3.2, { name: 'Parked wheelchair' });
+  p.against('wheelchair', 'S', 10.5, 4.3, { name: 'Parked wheelchair' });
   p.against('catering-trolley', 'S', 10.5, 9.6, { name: 'Meal trolley' });
   p.against('first-aid-trolley', 'S', 10.5, 16.2, { name: 'Crash cart' });
   p.task('Drug cabinet', 12.0, 1.4, [60, 120]);
@@ -345,7 +365,7 @@ function officeFloor(): Plan {
   p.box('Reception counter', 3.2, 10.0, 2.2, 0.7, 1.05, '#7d8a99');
   p.put('office-chair', 3.2, 10.8, 180, { name: 'Reception chair' });
   // Desk pods: two desks back to back, two pairs side by side
-  const pods = [[2.6, 2.4], [8.0, 2.4], [2.6, 6.8], [8.0, 6.8]];
+  const pods = [[3.2, 2.4], [8.0, 2.4], [3.2, 6.8], [8.0, 6.8]];
   pods.forEach(([cx, cy], k) => {
     for (const dx of [-0.92, 0.92])
       for (const side of [-1, 1]) {
@@ -367,22 +387,95 @@ function officeFloor(): Plan {
   p.against('sofa-c', 'S', 11.9, 13.5, { name: 'Lounge sofa' });
   p.put('coffee-table', 13.5, 10.3, 0).put('armchair-grey', 11.9, 10.3, 90).put('armchair-grey', 15.1, 10.3, -90);
   p.against('file-cabinet', 'N', 0.1, 1.0).against('file-cabinet', 'N', 0.1, 9.9);
-  p.task('Reception', 3.2, 9.2, [20, 40]).task('Desk A', 2.6, 4.6, [15, 30]).task('Desk D', 8.0, 8.9, [15, 30])
+  p.task('Reception', 3.2, 9.2, [20, 40]).task('Desk A', 3.2, 4.6, [15, 30]).task('Desk D', 8.0, 8.9, [15, 30])
     .task('Print point', 14.9, 5.4, [20, 40]).task('Meeting room', 13.5, 4.0, [20, 40]);
   return p;
 }
 
 export const SCENARIOS: ScenarioInfo[] = [
-  { id: 'home-cleaning-2bhk', title: 'Home cleaning, 2BHK flat', summary: 'Seven rooms, real furniture, a dock-to-dock cleaning run.', robot: 'Round cleaning robot', build: homeCleaning },
-  { id: 'home-cooking-kitchen', title: 'Galley kitchen', summary: 'Fridge, prep, hob and sink for a cooking manipulator.', robot: 'Mobile manipulator', build: kitchenCooking },
-  { id: 'corridor-delivery', title: 'Corridor delivery', summary: 'Lift lobby to door 12B past corridor clutter.', robot: 'Delivery robot', build: corridorDelivery },
-  { id: 'warehouse-picking', title: 'Warehouse pick and pack', summary: 'Racking aisles, staging, packing line, AMR charging bay.', robot: 'Warehouse AMR', build: warehouse },
-  { id: 'hospital-ward', title: 'Hospital six-bed bay', summary: 'Beds on 3.6 m centres, nurse station, medicine runs.', robot: 'Medicine runner', build: hospitalWard },
-  { id: 'office-delivery', title: 'Open-plan office', summary: 'Reception, desk pods, print point and meeting room.', robot: 'Delivery robot', build: officeFloor },
+  // Residential
+  { id: 'studio-flat', cls: 'Residential', sub: 'Apartment', title: 'Studio flat (1RK)', summary: 'One room, kitchenette and bathroom: a daily vacuum run.', robot: 'Round cleaning robot', build: studioFlat },
+  { id: 'home-cleaning-2bhk', cls: 'Residential', sub: 'Apartment', title: 'Home cleaning, 2BHK flat', summary: 'Seven rooms, real furniture, a dock-to-dock cleaning run.', robot: 'Round cleaning robot', build: homeCleaning },
+  { id: 'corridor-delivery', cls: 'Residential', sub: 'Apartment', title: 'Apartment corridor delivery', summary: 'Lift lobby to door 12B past corridor clutter.', robot: 'Delivery robot', build: corridorDelivery },
+  { id: 'home-cooking-kitchen', cls: 'Residential', sub: 'Kitchen', title: 'Galley kitchen', summary: 'Fridge, prep, hob and sink for a cooking manipulator.', robot: 'Mobile manipulator', build: kitchenCooking },
+  { id: 'kitchen-l', cls: 'Residential', sub: 'Kitchen', title: 'L-shaped kitchen', summary: 'Prep run, sink-and-hob run, breakfast table, real kitchenware.', robot: 'Mobile manipulator', build: kitchenL },
+  { id: 'kitchen-island', cls: 'Residential', sub: 'Kitchen', title: 'Island kitchen', summary: 'Dishwasher, tall fridge, coffee station and an island to set.', robot: 'Mobile manipulator', build: kitchenIsland },
+  { id: 'washroom-indian', cls: 'Residential', sub: 'Washroom', title: 'Indian wet bathroom', summary: 'Combined bath and WC with a wet shower zone.', robot: 'Wet-floor cleaner', build: wetBath },
+  { id: 'washroom-accessible', cls: 'Residential', sub: 'Washroom', title: 'Accessible washroom', summary: '1.5 m turning circle, transfer space, grab rails.', robot: 'Round cleaning robot', build: accessibleWashroom },
+  // Road and outdoor
+  { id: 'street-crossing', cls: 'Road and outdoor', sub: 'Street', title: 'Street with a zebra crossing', summary: 'Two-lane road, kerbs, dropped kerbs, bus stop, road works.', robot: 'Sidewalk delivery robot', build: zebraCrossing },
+  { id: 'footpath-delivery', cls: 'Road and outdoor', sub: 'Street', title: 'Residential footpath', summary: 'Trees, scooters and driveways on the way to three gates.', robot: 'Sidewalk delivery robot', build: footpathDelivery },
+  { id: 'car-park', cls: 'Road and outdoor', sub: 'Parking', title: 'Surface car park', summary: 'Kerbside pickup bays, walkway, islands, stray trolley.', robot: 'Sidewalk delivery robot', build: carPark },
+  // Campus
+  { id: 'campus-classroom', cls: 'Campus', sub: 'Teaching', title: 'Classroom', summary: '66 m2 room, 30 bench-desks, lectern and board.', robot: 'Classroom cleaning robot', build: classroom },
+  { id: 'campus-computer-lab', cls: 'Campus', sub: 'Teaching', title: 'Computer lab', summary: 'Wall desks, centre island, printer station.', robot: 'Lab runner robot', build: computerLab },
+  { id: 'campus-library', cls: 'Campus', sub: 'Library', title: 'Library stacks', summary: 'Four book ranges, reading tables, issue counter.', robot: 'Book return robot', build: libraryStacks },
+  { id: 'campus-canteen', cls: 'Campus', sub: 'Amenities', title: 'Canteen', summary: 'Serving and dish-return counters, vending, 12 tables.', robot: 'Table-clearing robot', build: canteen },
+  { id: 'campus-restroom', cls: 'Campus', sub: 'Amenities', title: 'Restroom block', summary: '4 WCs, 4 urinals, 4 basins, janitor store.', robot: 'Restroom cleaning robot', build: restroomBlock },
+  // Healthcare
+  { id: 'hospital-ward', cls: 'Healthcare', sub: 'Ward', title: 'Hospital six-bed bay', summary: 'Beds on 3.6 m centres, nurse station, medicine runs.', robot: 'Medicine runner', build: hospitalWard },
+  { id: 'operating-theatre', cls: 'Healthcare', sub: 'Theatre', title: 'Operating theatre', summary: '55 m2 theatre, scrub bay, sterile field kept clear.', robot: 'Theatre logistics robot', build: operatingTheatre },
+  // Commercial
+  { id: 'office-delivery', cls: 'Commercial', sub: 'Office', title: 'Open-plan office', summary: 'Reception, desk pods, print point and meeting room.', robot: 'Delivery robot', build: officeFloor },
+  { id: 'convenience-store', cls: 'Commercial', sub: 'Retail', title: 'Convenience store', summary: 'Wall shelf, two gondola runs, chillers, checkout.', robot: 'Restocking robot', build: convenienceStore },
+  // Industrial
+  { id: 'warehouse-picking', cls: 'Industrial', sub: 'Warehouse', title: 'Warehouse pick and pack', summary: 'Racking aisles, staging, packing line, AMR charging bay.', robot: 'Warehouse AMR', build: warehouse },
+  { id: 'assembly-cell', cls: 'Industrial', sub: 'Manufacturing', title: 'Assembly line and robot cell', summary: 'Four stations, parts supermarket, conveyor, guarded cell.', robot: 'Line-side AMR', build: assemblyCell },
+  { id: 'maintenance-workshop', cls: 'Industrial', sub: 'Maintenance', title: 'Maintenance workshop', summary: 'Benches, tool cabinets, lift table, eyewash, spill kit.', robot: 'Tool runner robot', build: maintenanceWorkshop },
 ];
 
-export function buildScenario(id: string): Project {
+export function buildScenario(id: string, instance: InstanceKind = 'standard', seed = 1): Project {
   const s = SCENARIOS.find((x) => x.id === id);
   if (!s) throw new Error(`Unknown scenario ${id}`);
-  return buildPlan(s.build());
+  return buildInstance(() => {
+    const plan = s.build();
+    plan.o.className = s.cls;
+    plan.o.subclass = s.sub;
+    return plan;
+  }, instance, seed);
 }
+
+/**
+ * Start from a requirement: rank the catalogue against a plain-language need such as
+ * "robot that clears tables in a college canteen". Offline keyword scoring, no model needed.
+ */
+export function matchRequirement(text: string): { info: ScenarioInfo; score: number }[] {
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
+  const stop = new Set(['a', 'an', 'the', 'and', 'or', 'to', 'in', 'of', 'for', 'that', 'with', 'robot', 'need', 'want', 'my', 'our', 'can', 'which', 'it', 'on', 'at', 'is', 'be']);
+  const stem = (w: string) => w.replace(/(ing|ers|er|es|s)$/, '');
+  const need = [...new Set(words.filter((w) => w.length > 2 && !stop.has(w)).map(stem))];
+  return SCENARIOS.map((info) => {
+    const hay = `${info.cls} ${info.sub} ${info.title} ${info.summary} ${info.robot} ${KEYWORDS[info.id] ?? ''}`.toLowerCase();
+    const tokens = new Set((hay.match(/[a-z]+/g) ?? []).map(stem));
+    let score = 0;
+    for (const w of need) if (tokens.has(w)) score += 2; else if ([...tokens].some((t) => t.length > 3 && (t.startsWith(w) || w.startsWith(t)))) score += 1;
+    return { info, score };
+  }).filter((m) => m.score > 0).sort((a, b) => b.score - a.score);
+}
+
+/** Extra words people use for each world's job. */
+const KEYWORDS: Record<string, string> = {
+  'studio-flat': 'home house flat vacuum clean floor dust 1rk room bed',
+  'home-cleaning-2bhk': 'home house flat vacuum clean floor mop 2bhk family',
+  'corridor-delivery': 'apartment building parcel package deliver courier lift corridor door',
+  'home-cooking-kitchen': 'cook cooking food meal kitchen chef galley',
+  'kitchen-l': 'cook cooking food meal kitchen serve fetch fridge',
+  'kitchen-island': 'cook cooking coffee dishwasher kitchen dishes',
+  'washroom-indian': 'bathroom toilet washroom clean wet floor',
+  'washroom-accessible': 'bathroom toilet washroom accessible disabled wheelchair clean',
+  'street-crossing': 'road street crossing traffic pedestrian outdoor sidewalk delivery bus',
+  'footpath-delivery': 'road street footpath sidewalk outdoor delivery parcel last mile gate',
+  'car-park': 'parking car lot outdoor pickup trolley mall curbside',
+  'campus-classroom': 'college school university classroom lecture clean students',
+  'campus-computer-lab': 'college school university lab computer printout print deliver',
+  'campus-library': 'college school university library book shelf return shelve',
+  'campus-canteen': 'college school university canteen cafeteria food table clear dishes plates vending',
+  'campus-restroom': 'college school university toilet restroom washroom clean hygiene',
+  'hospital-ward': 'hospital ward patient nurse medicine deliver bed care',
+  'operating-theatre': 'hospital surgery operating theatre sterile instrument supplies',
+  'office-delivery': 'office mail deliver documents desk coffee workplace',
+  'convenience-store': 'shop store retail supermarket shelf restock inventory grocery kirana',
+  'warehouse-picking': 'warehouse logistics pick pack order inventory rack amr pallet',
+  'assembly-cell': 'factory manufacturing assembly line parts kitting conveyor amr',
+  'maintenance-workshop': 'factory workshop maintenance tool fetch repair safety',
+};

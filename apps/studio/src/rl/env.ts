@@ -26,6 +26,11 @@ export interface EnvSpec {
    * of the path, like a robot with a global planner. Default on.
    */
   guide?: boolean;
+  /**
+   * Goals the task is about (a scenario's task points and the spots where the robot uses each
+   * object). With randomizeGoal, every episode picks one of these instead of a random free point.
+   */
+  goals?: { x: number; z: number }[];
 }
 
 /** Discrete actions as (forward speed fraction, turn rate fraction). Positive turn = left. */
@@ -36,6 +41,17 @@ export const ACTIONS: [number, number][] = [
   [0, 1],
   [0, -1],
 ];
+/** Extra clearance the path guidance keeps from obstacles where the space allows, metres. */
+/** Finest path-guidance grid, metres per cell (large sites use up to 240 cells across). */
+export const GUIDE_RES = 0.05;
+export const GUIDE_MARGIN = 0.08;
+/** Smallest clearance the path guidance accepts, metres (narrow doors and aisles). */
+export const GUIDE_TIGHT = 0.04;
+/** Grid cells the path-bearing target looks ahead. */
+export const GUIDE_LOOKAHEAD = 6;
+/** Path cost of a step into a cell where the robot only just fits (1 for a clear cell). */
+export const GUIDE_TIGHT_COST = 4;
+
 export const ACTION_NAMES = ['forward', 'forward-left', 'forward-right', 'turn-left', 'turn-right'];
 
 export function obsSize(spec: EnvSpec): number {
@@ -101,15 +117,18 @@ export class NavEnv {
   private buildGrid(): void {
     const b = this.spec.bounds;
     const ext = Math.max(b.maxX - b.minX, b.maxZ - b.minZ);
-    this.gRes = Math.max(0.1, Math.ceil((ext / 160) * 100) / 100);
+    this.gRes = Math.max(GUIDE_RES, Math.ceil((ext / 240) * 100) / 100);
     this.gW = Math.max(1, Math.ceil((b.maxX - b.minX) / this.gRes));
     this.gH = Math.max(1, Math.ceil((b.maxZ - b.minZ) / this.gRes));
     this.free = new Uint8Array(this.gW * this.gH);
-    const r = this.spec.agent.radius * 0.9;
+    // Clearance level per cell: 2 = the whole robot plus a margin fits, 1 = it only just fits.
+    // Paths use level-2 cells when they can, so the guidance keeps the robot off walls and corners.
+    const tight = this.spec.agent.radius + GUIDE_TIGHT;
+    const safe = this.spec.agent.radius + GUIDE_MARGIN;
     for (let j = 0; j < this.gH; j++) {
       for (let i = 0; i < this.gW; i++) {
         const [x, z] = this.cellCenter(i, j);
-        this.free[j * this.gW + i] = this.collides(x, z, r) ? 0 : 1;
+        this.free[j * this.gW + i] = this.collides(x, z, tight) ? 0 : this.collides(x, z, safe) ? 1 : 2;
       }
     }
     this.dist = new Int32Array(this.gW * this.gH);
@@ -127,34 +146,46 @@ export class NavEnv {
     return j * this.gW + i;
   }
 
-  /** Breadth-first distance (8-neighbour steps) from the goal over free cells. -1 = unreachable. */
-  private planFromGoal(): void {
+  /**
+   * Distance from the goal over free cells (8 neighbours, no corner cutting), where a step into a
+   * cell with room to spare costs 1 and a step into a cell the robot only just fits costs
+   * GUIDE_TIGHT_COST, so paths keep off walls where they can but still use narrow doors.
+   * -1 = unreachable. Dial's bucket queue keeps this exact and linear.
+   */
+  private plan(): void {
     const W = this.gW;
     const H = this.gH;
     const d = this.dist;
+    const f = this.free;
     d.fill(-1);
-    const q = new Int32Array(W * H);
-    let head = 0;
-    let tail = 0;
+    const done = new Uint8Array(W * H);
+    const buckets: number[][] = [[]];
     const g = this.cellOf(this.gx, this.gz);
     d[g] = 0;
-    q[tail++] = g;
-    while (head < tail) {
-      const c = q[head++];
-      const ci = c % W;
-      const cj = (c - ci) / W;
-      for (let dj = -1; dj <= 1; dj++) {
-        for (let di = -1; di <= 1; di++) {
-          if (!di && !dj) continue;
-          const ni = ci + di;
-          const nj = cj + dj;
-          if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
-          const n = nj * W + ni;
-          if (d[n] >= 0 || !this.free[n]) continue;
-          // no corner cutting between two blocked cells
-          if (di && dj && (!this.free[cj * W + ni] || !this.free[nj * W + ci])) continue;
-          d[n] = d[c] + 1;
-          q[tail++] = n;
+    buckets[0].push(g);
+    for (let cost = 0; cost < buckets.length; cost++) {
+      const bucket = buckets[cost];
+      if (!bucket) continue;
+      for (let k = 0; k < bucket.length; k++) {
+        const c = bucket[k];
+        if (done[c] || d[c] !== cost) continue;
+        done[c] = 1;
+        const ci = c % W;
+        const cj = (c - ci) / W;
+        for (let dj = -1; dj <= 1; dj++) {
+          for (let di = -1; di <= 1; di++) {
+            if (!di && !dj) continue;
+            const ni = ci + di;
+            const nj = cj + dj;
+            if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+            const n = nj * W + ni;
+            if (done[n] || !f[n]) continue;
+            if (di && dj && (!f[cj * W + ni] || !f[nj * W + ci])) continue;
+            const nd = cost + (f[n] === 2 ? 1 : GUIDE_TIGHT_COST);
+            if (d[n] >= 0 && d[n] <= nd) continue;
+            d[n] = nd;
+            (buckets[nd] ??= []).push(n);
+          }
         }
       }
     }
@@ -170,12 +201,18 @@ export class NavEnv {
     return Math.max(steps * this.gRes, straight);
   }
 
-  /** World point a few cells further along the planned path. */
+  /**
+   * World point a few cells further along the planned path: the furthest of the next
+   * GUIDE_LOOKAHEAD cells that the robot can drive to in a straight line without leaving
+   * cells as clear as its own, so the bearing never cuts a corner or a door jamb.
+   */
   private pathTarget(): [number, number] {
     const W = this.gW;
     let c = this.cellOf(this.x, this.z);
     if (this.dist[c] < 0) return [this.gx, this.gz];
-    for (let k = 0; k < 6 && this.dist[c] > 0; k++) {
+    const lvl = Math.max(1, Math.min(2, this.free[c]));
+    let target = -1;
+    for (let k = 0; k < GUIDE_LOOKAHEAD && this.dist[c] > 0; k++) {
       const ci = c % W;
       const cj = (c - ci) / W;
       let best = c;
@@ -190,10 +227,33 @@ export class NavEnv {
       }
       if (best === c) break;
       c = best;
+      if (target < 0 || this.lineClear(c, lvl)) target = c;
+      else break;
     }
-    if (this.dist[c] === 0) return [this.gx, this.gz];
-    const ci = c % W;
-    return this.cellCenter(ci, (c - ci) / W);
+    if (target < 0 || this.dist[target] === 0) return [this.gx, this.gz];
+    const ti = target % W;
+    return this.cellCenter(ti, (target - ti) / W);
+  }
+
+  /** True when the straight line from the robot to cell c stays on cells of at least `lvl`. */
+  private lineClear(c: number, lvl: number): boolean {
+    const ci = c % this.gW;
+    const [tx, tz] = this.cellCenter(ci, (c - ci) / this.gW);
+    const n = Math.ceil(Math.hypot(tx - this.x, tz - this.z) / (this.gRes * 0.5));
+    for (let k = 1; k < n; k++) {
+      const t = k / n;
+      if (this.free[this.cellOf(this.x + (tx - this.x) * t, this.z + (tz - this.z) * t)] < lvl) return false;
+    }
+    return true;
+  }
+
+  /** A test for points the robot can drive to from its start pose (plans from the start). */
+  reachableFromStart(): (x: number, z: number) => boolean {
+    this.gx = this.spec.agent.x;
+    this.gz = this.spec.agent.z;
+    this.plan();
+    const d = this.dist.slice();
+    return (x, z) => d[this.cellOf(x, z)] >= 0;
   }
 
   /** True when the goal can be reached from (x, z) on the grid. */
@@ -222,7 +282,24 @@ export class NavEnv {
       this.yaw = a.yaw;
     }
     let goalSet = false;
-    if (s.randomizeGoal || !s.goal) {
+    const pick = (): [number, number] | null => {
+      if (s.goals?.length) {
+        const g = s.goals[Math.floor(this.rand() * s.goals.length)];
+        return [g.x, g.z];
+      }
+      return this.samplePoint(s.goalRadius + 0.05);
+    };
+    if ((s.randomizeGoal || !s.goal) && s.goals?.length) {
+      for (let i = 0; i < 20 && !goalSet; i++) {
+        const p = pick();
+        if (p && Math.hypot(p[0] - this.x, p[1] - this.z) > Math.max(1.0, a.radius * 4)) {
+          this.gx = p[0];
+          this.gz = p[1];
+          goalSet = true;
+        }
+      }
+    }
+    if ((s.randomizeGoal || !s.goal) && !s.goals?.length) {
       for (let i = 0; i < 300 && !goalSet; i++) {
         const p = this.samplePoint(s.goalRadius + 0.05);
         if (p && Math.hypot(p[0] - this.x, p[1] - this.z) > Math.max(1.0, a.radius * 4)) {
@@ -237,14 +314,14 @@ export class NavEnv {
       this.gz = s.goal ? s.goal.z : this.z - 2;
     }
     if (s.guide !== false) {
-      this.planFromGoal();
+      this.plan();
       // A random goal must be reachable from the start; try a few others if not.
       for (let k = 0; k < 30 && goalSet && !this.reachable(this.x, this.z); k++) {
-        const p = this.samplePoint(s.goalRadius + 0.05);
+        const p = pick();
         if (!p) continue;
         this.gx = p[0];
         this.gz = p[1];
-        this.planFromGoal();
+        this.plan();
       }
     }
     this.steps = 0;

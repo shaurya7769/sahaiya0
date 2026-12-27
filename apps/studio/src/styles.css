@@ -157,7 +157,19 @@ code { background: #f2f4f7; padding: 1px 4px; border-radius: 4px; font-size: 12p
 .welcome .lead { font-size: 14px; line-height: 1.5; color: #344054; margin: 4px 0 8px; }
 .example-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .robot-tag { font-size: 11px !important; color: var(--accent) !important; }
-.welcome { max-width: 760px; }
+.welcome { max-width: 860px; width: 860px; max-height: 90vh; overflow-y: auto; }
+.req-row input { width: 100%; padding: 9px 11px; font-size: 14px; border-radius: 8px; }
+.req-matches { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.req-match { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.class-chips, .instance-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+.instance-row > span { font-size: 12px; color: var(--muted); margin-right: 2px; }
+.chip { border-radius: 999px; padding: 4px 11px; font-size: 12px; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.class-list { display: flex; flex-direction: column; gap: 10px; }
+.class-block h4 { margin: 6px 0 4px; font-size: 14px; }
+.class-block h4 small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.sub-block { margin-bottom: 6px; }
+.sub-name { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 4px 0 4px; }
 .example { display: flex; flex-direction: column; gap: 4px; text-align: left; white-space: normal; padding: 10px 12px; border-radius: 8px; }
 .example:hover { border-color: var(--accent) !important; background: var(--accent-soft) !important; }
 .example span { color: var(--muted); font-size: 12px; }

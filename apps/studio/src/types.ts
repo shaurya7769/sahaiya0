@@ -264,4 +264,28 @@ export interface ScenarioMeta {
   notes: string[];
   /** Room or zone outlines for maps and floor plans. */
   zones: { name: string; x: number; z: number; w: number; d: number }[];
+  /** Class and subclass in the environment catalogue, e.g. Residential / Kitchen. */
+  className?: string;
+  subclass?: string;
+  /** Objects the robot uses, and where it stands to use them (scene coordinates). */
+  functions?: ScenarioFunction[];
+  /** Which instance of the world this is (see scenarios/instances.ts). */
+  instance?: { kind: string; seed: number; people: number; clutter: number };
+  /** Outer extent of the site in scene coordinates; RL episodes stay inside it. */
+  bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
+}
+
+export interface ScenarioFunction {
+  /** Entity name in the scene. */
+  name: string;
+  asset: string;
+  role: string;
+  does: string;
+  /** front: stand in front of it facing it. side: from any free side. reach: pick it up within arm's reach. */
+  use: 'front' | 'side' | 'reach';
+  /** Object centre. */
+  x: number;
+  z: number;
+  /** Where the robot stands (front: one spot, side: one per side) or the object itself (reach). */
+  stands: { x: number; z: number }[];
 }

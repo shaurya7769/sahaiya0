@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStudio } from '../store';
 import { projectToEnvSpec, findAgent, findGoal } from '../rl/spec';
 import type { TrainMessage } from '../rl/worker';
@@ -26,14 +26,16 @@ export function LearnPanel() {
   const agent = findAgent(p);
   const goal = findGoal(p);
 
-  let specError = '';
-  let summary = '';
-  try {
-    const s = projectToEnvSpec(p);
-    summary = `${s.rects.length + s.circles.length} obstacles, ${s.lidar.rays}-ray lidar (${s.lidar.range} m), ${obsSize(s)} observations (lidar, goal, path direction), 5 actions.`;
-  } catch (e) {
-    specError = (e as Error).message;
-  }
+  const { specError, summary } = useMemo(() => {
+    try {
+      const s = projectToEnvSpec(p);
+      const goals = s.goals?.length ? ` Goals: ${s.goals.length} (every task point and every spot where the robot uses an object), all reachable from the dock.` : '';
+      return { specError: '', summary: `${s.rects.length + s.circles.length} obstacles, ${s.lidar.rays}-ray lidar (${s.lidar.range} m), ${obsSize(s)} observations (lidar, goal, path direction), 5 actions.${goals}` };
+    } catch (e) {
+      return { specError: (e as Error).message, summary: '' };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.entities, p.rl, p.environment, p.scenario]);
 
   useEffect(() => {
     const vp = getViewport();

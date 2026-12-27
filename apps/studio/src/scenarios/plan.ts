@@ -2,9 +2,11 @@
 // Plan coordinates: metres, x to the east (right), y to the south (towards the viewer), origin at
 // the north-west corner. build() centres the plan on the scene origin (scene X = x, Z = y).
 
-import type { AssetRecord, Entity, Project, RobotSpec, ScenarioMeta, TaskPoint, Vec3 } from '../types';
+import type { AssetRecord, Entity, Project, RobotSpec, ScenarioFunction, ScenarioMeta, TaskPoint, Vec3 } from '../types';
 import { assetEntity, defaultRobotSpec, emptyProject, light, material, nowIso, physics, primitive, robotEntity, transform } from '../lib/defaults';
 import library from './simready-library.json';
+import { functionOf } from './functions';
+import { footprintRadius } from '../rl/spec';
 
 export interface LibItem {
   id: string;
@@ -35,6 +37,9 @@ export const FRONT: Record<string, number> = {
   'visitor-chair': -90, 'privacy-screen': -90, 'medical-cart': -90, wheelchair: -90, 'shelf-basic': -90,
   'robot-charger': -90, barricade: -90, lockers: -90, 'first-aid-trolley': -90, conveyor: -90, 'luggage-cart': -90,
   'pallet-jack': -90,
+  anesthesia: -90, 'bin-cart': -90, 'hand-dryer': -90, 'paper-holder': -90, 'patient-chair': -90, 'scrub-sink': -90,
+  'soap-dispenser': -90, 'surgeon-chair': -90, 'tier-cart': -90, 'tool-cabinet': -90, urinal: -90, 'vending-coffee': -90,
+  'vending-snacks': -90, 'wall-mirror': -90, 'wall-sink': -90, 'wall-toilet': -90, 'workbench-b': -90, workbench: -90,
 };
 
 export function libUrl(id: string): string {
@@ -55,6 +60,8 @@ interface PlacedLib {
   elev: number;
   obstacle: boolean;
   tag?: string;
+  /** false: the robot does not use this one (decorative copy, out of reach by design). */
+  use?: boolean;
 }
 interface PlacedBox {
   kind: 'box';
@@ -82,6 +89,8 @@ export interface PlaceOpts {
   /** Gap from the wall, metres. */
   gap?: number;
   tag?: string;
+  /** false: the robot is not meant to use this object here. */
+  use?: boolean;
 }
 
 export interface WallOpts {
@@ -105,6 +114,8 @@ export interface PlanOptions {
   robot: Partial<RobotSpec>;
   start: { x: number; y: number; rot?: number };
   notes: string[];
+  className?: string;
+  subclass?: string;
 }
 
 export class Plan {
@@ -116,6 +127,11 @@ export class Plan {
   readonly tagged = new Map<string, { x: number; y: number }>();
 
   constructor(readonly o: PlanOptions) {}
+
+  /** A small item resting on a surface (counter, table, shelf) whose top is at height `on`. */
+  onTop(id: string, x: number, y: number, on: number, rot = 0, o: PlaceOpts = {}): this {
+    return this.put(id, x, y, rot, { ...o, elev: on, obstacle: false });
+  }
 
   /** Footprint (width along x, depth along y) of a library item after its front correction and rot. */
   dims(id: string, rot = 0): { w: number; d: number; h: number } {
@@ -129,7 +145,8 @@ export class Plan {
   /** Place a library item with its centre at (x, y). rot 0 = front faces south. */
   put(id: string, x: number, y: number, rot = 0, o: PlaceOpts = {}): this {
     this.dims(id);
-    this.items.push({ kind: 'lib', id, name: o.name ?? LIBRARY[id].label, x, y, rot, elev: o.elev ?? 0, obstacle: o.obstacle ?? true, tag: o.tag });
+    const fn = functionOf(id);
+    this.items.push({ kind: 'lib', id, name: o.name ?? LIBRARY[id].label, x, y, rot, elev: o.elev ?? 0, obstacle: o.obstacle ?? !(fn.role === 'pickable' && (o.elev ?? 0) > 0), tag: o.tag, use: o.use });
     if (o.tag) this.tagged.set(o.tag, { x, y });
     return this;
   }
@@ -215,6 +232,10 @@ export function buildPlan(plan: Plan): Project {
   const p = emptyProject(o.title);
   const ents: Entity[] = [];
   const assets = new Map<string, AssetRecord>();
+  const functions: ScenarioFunction[] = [];
+  const robotSpec = defaultRobotSpec(o.robot);
+  // Where the robot stands to use an object: its own radius plus the required clearance.
+  const standoff = footprintRadius(robotSpec) + o.minClearance + 0.05;
 
   for (const z of plan.zones) {
     ents.push(primitive('box', {
@@ -264,11 +285,27 @@ export function buildPlan(plan: Plan): Project {
         addedAt: nowIso(),
       });
     }
+    const fn = functionOf(it.id);
+    // Physical behaviour from the asset's function: fixed furniture, pushable chairs and carts,
+    // pickable items. Wall-mounted or overhead things that are not obstacles stay out of physics.
+    const body = fn.role === 'pickable' ? fn.body : it.obstacle ? fn.body : 'none';
     ents.push(assetEntity(assetId, it.name, {
       transform: transform([X(it.x), r3(it.elev), Z(it.y)], [0, (FRONT[it.id] ?? 0) + it.rot, 0]),
-      physics: it.obstacle ? physics('fixed') : physics('none'),
+      physics: physics(body, fn.mass ? { mass: fn.mass } : {}),
       rlRole: it.obstacle ? 'obstacle' : 'none',
     }));
+    if (fn.use !== 'none' && it.use !== false) {
+      const { w, d } = plan.dims(it.id, it.rot);
+      const a = (it.rot * Math.PI) / 180;
+      const sides: [number, number][] = fn.use === 'side' ? [[Math.sin(a), Math.cos(a)], [-Math.cos(a), Math.sin(a)], [Math.cos(a), -Math.sin(a)], [-Math.sin(a), -Math.cos(a)]] : [[Math.sin(a), Math.cos(a)]];
+      const stands = fn.use === 'reach'
+        ? [{ x: X(it.x), z: Z(it.y) }]
+        : sides.map(([fx, fy]) => {
+          const off = Math.abs(fx) * w / 2 + Math.abs(fy) * d / 2 + standoff;
+          return { x: r3(X(it.x + fx * off)), z: r3(Z(it.y + fy * off)) };
+        });
+      functions.push({ name: it.name, asset: it.id, role: fn.role, does: fn.does, use: fn.use as 'front' | 'side' | 'reach', x: X(it.x), z: Z(it.y), stands });
+    }
   }
 
   // Task points: the first is the RL goal; the rest are markers the map and world pack keep.
@@ -283,7 +320,7 @@ export function buildPlan(plan: Plan): Project {
     }));
   });
 
-  const spec = defaultRobotSpec(o.robot);
+  const spec = robotSpec;
   ents.push(robotEntity(spec, { transform: transform([X(o.start.x), 0, Z(o.start.y)], [0, o.start.rot ?? 0, 0]) }));
   ents.push(light('hemisphere', { intensity: 0.9 }), light('directional', { transform: transform([o.w * 0.3, 14, o.d * 0.4]), intensity: 2.0 }));
 
@@ -307,6 +344,10 @@ export function buildPlan(plan: Plan): Project {
     minClearance: o.minClearance,
     notes: o.notes,
     zones: plan.zones.filter((z) => z.meta).map((z) => ({ name: z.name, x: X(z.x), z: Z(z.y), w: r3(z.w), d: r3(z.d) })),
+    className: o.className,
+    subclass: o.subclass,
+    functions,
+    bounds: { minX: r3(-o.w / 2), maxX: r3(o.w / 2), minZ: r3(-o.d / 2), maxZ: r3(o.d / 2) },
   };
   p.scenario = meta;
   return p;

@@ -1,7 +1,7 @@
 {
  "id": "corridor-delivery",
  "version": "2.0.0",
- "title": "Corridor delivery",
+ "title": "Apartment corridor delivery",
  "category": "bike-taxi",
  "source": "SAHAIYA Sim Studio scenario \"Apartment corridor parcel hand-off\", furnished with NVIDIA SimReady assets",
  "units": "metre",

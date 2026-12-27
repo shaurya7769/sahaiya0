@@ -8,10 +8,13 @@ export function Inspector() {
   const e = useStudio(selectedEntity);
   const media = useStudio((s) => s.project.media);
   const assets = useStudio((s) => s.project.assets);
+  const functions = useStudio((s) => s.project.scenario?.functions);
   const st = useStudio.getState;
   if (!e) return <div className="panel-body"><p className="empty">Select an object in the viewport or the Scene list.</p></div>;
   const up = (fn: (x: Entity) => Entity) => st().updateEntity(e.id, fn);
   const asset = e.kind === 'asset' ? assets.find((a) => a.id === e.assetId) : undefined;
+  const fn = functions?.find((f) => f.name === e.name && Math.hypot(f.x - e.transform.position[0], f.z - e.transform.position[2]) < 0.6);
+  const USE: Record<string, string> = { front: 'from the front', side: 'from any free side', reach: 'by reaching with the arm' };
   return (
     <div className="panel-body">
       <Section
@@ -32,6 +35,11 @@ export function Inspector() {
             {asset.format.toUpperCase()} from {asset.origin === 'nvidia' ? 'NVIDIA' : asset.origin}
             {asset.bounds ? `, ${asset.bounds.map((b) => b.toFixed(2)).join(' × ')} m` : ''}
             {asset.physicsInfo ? `, USD physics: ${JSON.stringify(asset.physicsInfo).slice(0, 120)}` : ''}
+          </p>
+        )}
+        {fn && (
+          <p className="hint fn-info">
+            <b>Function:</b> {fn.role}, {fn.does}. The robot uses it {USE[fn.use] ?? fn.use}; {fn.stands.length} stand point{fn.stands.length === 1 ? '' : 's'}, each one an RL goal.
           </p>
         )}
       </Section>

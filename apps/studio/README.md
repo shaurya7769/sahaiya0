@@ -38,8 +38,11 @@ Every push to `main` that touches `apps/studio` publishes the site with
 
 | Area | Where | Details |
 | --- | --- | --- |
-| Industrial scenarios | Scenarios button, welcome screen | Six worlds laid out to real dimensions and furnished with NVIDIA SimReady assets: 2BHK flat cleaning, galley kitchen cooking, corridor parcel delivery, warehouse pick and pack, hospital six-bed bay medicine runs, open-plan office delivery. Each has its own robot, dock, timed task points and design notes citing the standard it follows (NKBA kitchen clearances, HBN 04-01 bed spacing, NFPA 10 extinguisher travel, and so on). |
-| Design checks and maps | World tab | For a scenario: an occupancy map as the robot's lidar sees it, and checks that rerun as you edit: robot fits, dock clear, every task reachable with the required clearance (path length and tightest gap), no furniture overlaps. |
+| Environment catalogue | Scenarios button, welcome screen | 23 real-life worlds in 6 classes and 15 subclasses, laid out to real dimensions with NVIDIA SimReady assets (table below). Each has its own robot, dock, timed task points and notes citing the standard it follows (NBC 2016, AICTE, HBN 26, ADA 2010, NKBA, ISO 3691-4 and others). |
+| Instances | Welcome screen, Instance row | Standard, Busy (people), Cluttered (bags and boxes on the floor) and Night shift (dim light, two staff), with Shuffle for new arrangements. An added person or item is kept only if every design check still passes, so every instance is a valid, solvable task. |
+| Start from a requirement | Welcome screen | Type the job ("clear tables in our college canteen"); the closest worlds are ranked offline and "Open and train" opens one in the Learn tab. |
+| Object functions | Inspector, World tab | Every NVIDIA asset has a function profile: role, what it does, physics body and mass, and how the robot uses it (from the front, from any free side, or by reaching). Small items (plates, mugs, books, totes, parcels) are dynamic bodies with mass. |
+| Design checks and maps | World tab | For a scenario: an occupancy map as the robot's lidar sees it, and checks that rerun as you edit: robot fits, dock clear, every task reachable with the required clearance (path length and tightest gap), no furniture overlaps, every object usable (the robot can reach a stand point for each one). |
 | Build a scene from a prompt | Prompt tab | Claude, NVIDIA NIM, any OpenAI-compatible endpoint, or Ollama return a checked layout (room, objects, sizes, physics, RL roles, robot). Offline keyword templates work without a key. NVIDIA catalogue items and HDRI lighting are pulled in by name. |
 | Edit by hand | Scene tab, viewport, Inspect tab | Primitives, lights, goals, media screens; move/rotate/scale gizmo (W/E/R), undo/redo, duplicate, hide; materials, textures from imported images or videos. |
 | NVIDIA assets | NVIDIA tab | Featured robots and props (Jackal, Franka, Spot, Unitree G1, KLT bin, ...), and a browser over NVIDIA's public Omniverse / Isaac Sim 6.3 and 5.1 library (Robots, Props, SimReady, Environments, People, Sensors, Skies) with thumbnails. Streamed on demand, never copied into the repo. |
@@ -49,6 +52,44 @@ Every push to `main` that touches `apps/studio` publishes the site with
 | Reinforcement learning | Learn tab | PPO in a Web Worker, no GPU: the robot learns to reach the goal from lidar while avoiding obstacles, guided by a grid path planner so it learns to go around furniture (96% success in the starter room after 120 iterations). Live learning curve, greedy evaluation, ▶ Policy shows it driving with its lidar rays. |
 | Export | Export tab | See below. "Export every part in every format" writes one zip with all of it. |
 | API keys | Settings | Kept in this browser only (this tab unless you tick Remember). Sent only to the provider you choose, never written into projects or exports. |
+
+## Environment classes
+
+| Class | Subclasses and worlds |
+|---|---|
+| Residential | Apartment: studio flat (1RK), 2BHK flat cleaning, corridor delivery. Kitchen: galley, L-shaped, island. Washroom: Indian wet bath, accessible washroom |
+| Road and outdoor | Street: zebra crossing with bus stop and road works, residential footpath. Parking: surface car park |
+| Campus | Teaching: classroom (66 m2, 30 bench-desks), computer lab. Library: stacks. Amenities: canteen, restroom block |
+| Healthcare | Ward: six-bed bay. Theatre: operating theatre with scrub bay |
+| Commercial | Office: open-plan office. Retail: convenience store |
+| Industrial | Warehouse: pick and pack. Manufacturing: assembly line and robot cell. Maintenance: workshop |
+
+### RL in every world
+
+The Learn tab trains a navigation policy in any world. Its goals are every task point plus one
+stand point for every usable object, and a stand point is picked only where the robot can reach
+it from the dock. Path guidance plans on a weighted grid that keeps the robot off walls where the
+space allows and still uses narrow doors. `test/rl-worlds.test.ts` drives to every goal in all 23
+worlds with a simple path-following driver, and `test/instances.test.ts` rebuilds every world as
+each instance and reruns the checks.
+
+Short training runs with the default PPO settings (80 iterations, 164k steps, one CPU core,
+`npx vite-node scripts/train-worlds.ts 80 <ids>`), success over 40 random-goal episodes:
+
+| World | Goals | Untrained | Trained | Collisions | Time |
+|---|---|---|---|---|---|
+| washroom-accessible | 3 | 35% | 100% | 0% | 83 s |
+| studio-flat | 13 | 5% | 90% | 10% | 93 s |
+| kitchen-l | 11 | 5% | 85% | 15% | 76 s |
+| campus-canteen | 24 | 5% | 85% | 15% | 115 s |
+| maintenance-workshop | 17 | 18% | 85% | 15% | 87 s |
+| convenience-store | 37 | 5% | 65% | 35% | 104 s |
+| campus-classroom | 9 | 0% | 62% | 38% | 108 s |
+| hospital-ward | 24 | 5% | 52% | 45% | 110 s |
+| campus-library | 42 | 8% | 38% | 62% | 110 s |
+
+Longer runs (more iterations in the Learn tab) raise the larger worlds further; these figures
+are what a few minutes in a browser gives.
 
 ## Export formats
 

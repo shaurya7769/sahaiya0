@@ -1542,6 +1542,1133 @@
    },
    "license": "CC-BY-4.0",
    "author": "NVIDIA"
+  },
+  {
+   "id": "wall-toilet",
+   "label": "Wall-hung toilet",
+   "category": "washroom",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Furnishing/Bathroom_Fixtures/Sanitary_Toilet_WallMounted_A01/2026.10.09/sm_sanitary_toilet_wallMounted_a01_01.usd",
+   "size": [
+    0.606,
+    0.631,
+    0.4
+   ],
+   "triangles": 132640,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.303,
+     -0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "urinal",
+   "label": "Urinal",
+   "category": "washroom",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Furnishing/Bathroom_Fixtures/Sanitary_Urinal_WallMounted_A01/2026.10.09/sm_sanitary_urinal_wallMounted_a01_01.usd",
+   "size": [
+    0.39,
+    1.08,
+    0.407
+   ],
+   "triangles": 46446,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.1949,
+     0.0005,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "wall-mirror",
+   "label": "Wall mirror",
+   "category": "washroom",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Furnishing/Bathroom_Fixtures/Fixture_Mirror_WallMounted_A01/2026.10.09/sm_fixture_mirror_wallMounted_a01_01.usd",
+   "size": [
+    0.018,
+    0.75,
+    0.45
+   ],
+   "triangles": 16720,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0006,
+     0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "hand-dryer",
+   "label": "Hand dryer",
+   "category": "washroom",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Appliances/Appliance_HandDryer_Automatic_A01/2026.10.08/sm_appliance_handDryer_automatic_a01_01.usd",
+   "size": [
+    0.199,
+    0.426,
+    0.293
+   ],
+   "triangles": 69306,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0136,
+     0.0013,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "soap-dispenser",
+   "label": "Soap dispenser",
+   "category": "washroom",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Furnishing/Bathroom_Fixtures/Fixture_SoapDispenser_WallMounted_A01/2026.10.09/sm_fixture_soapDispenser_wallMounted_a01_01.usd",
+   "size": [
+    0.079,
+    0.368,
+    0.231
+   ],
+   "triangles": 31648,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.001,
+     -0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "paper-holder",
+   "label": "Toilet paper holder",
+   "category": "washroom",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Bathroom/Fixture_ToiletPaperHolder_Double_A01/2026.10.09/sm_fixture_toiletPaperHolder_double_a01_01.usd",
+   "size": [
+    0.151,
+    0.1,
+    0.452
+   ],
+   "triangles": 22138,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0754,
+     -0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "wall-sink",
+   "label": "Wall-hung sink",
+   "category": "washroom",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Room_and_Furniture/Sanitary_Sink_WallMounted_A01/2026.10.09/sm_sanitary_sink_wallMounted_a01_01.usd",
+   "size": [
+    0.514,
+    0.584,
+    0.7
+   ],
+   "triangles": 29030,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0836,
+     0.0001,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "scrub-sink",
+   "label": "Surgical scrub sink",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Room_and_Furniture/Sink_Surgical_A01/2026.10.09/sm_sink_surgical_a01_01.usd",
+   "size": [
+    0.692,
+    1.59,
+    1.601
+   ],
+   "triangles": 25707,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.3459,
+     -0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "bin-office",
+   "label": "Office waste bin",
+   "category": "commercial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Containers/Sm_TrashCan_Office_Gray_A03_01/2026.10.09/sm_trashCan_office_gray_a03_01.usd",
+   "size": [
+    0.4,
+    0.5,
+    0.3
+   ],
+   "triangles": 15424,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     -0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "bin-wheeled",
+   "label": "Wheelie bin",
+   "category": "outdoor",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Containers/Sm_TrashCan_Wheeled_Green_A01_01/2026.10.10/sm_trashCan_wheeled_green_a01_01.usd",
+   "size": [
+    0.835,
+    1.174,
+    0.876
+   ],
+   "triangles": 88370,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0,
+     -0.0005,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "bin-recycling",
+   "label": "Recycling station",
+   "category": "commercial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Containers/WasteManagement_RecyclingBin_MultiStream_A01/2026.10.09/sm_wasteManagement_recyclingBin_multiStream_a01_01.usd",
+   "size": [
+    0.427,
+    0.507,
+    0.277
+   ],
+   "triangles": 38734,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0,
+     -0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "bin-street",
+   "label": "Street litter bin",
+   "category": "outdoor",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Containers/Sm_TrashCan_Domed_Blue_B01_01/2026.10.09/sm_trashCan_domed_blue_b01_01.usd",
+   "size": [
+    0.471,
+    1.065,
+    0.472
+   ],
+   "triangles": 7332,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0006,
+     -0.0015
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "vending-coffee",
+   "label": "Coffee vending machine",
+   "category": "commercial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Machines/Vending_Machines/Machine_Coffee_Vending_A01/2026.10.09/sm_machine_coffee_vending_a01_01.usd",
+   "size": [
+    0.789,
+    1.83,
+    0.811
+   ],
+   "triangles": 193433,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0079,
+     -0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "vending-snacks",
+   "label": "Snack and drink vending machine",
+   "category": "commercial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Machines/Vending_Machines/Machine_Vending_SnacksDrinks_A01/2026.10.09/sm_machine_vending_snacksDrinks_a01_01.usd",
+   "size": [
+    0.926,
+    1.847,
+    0.756
+   ],
+   "triangles": 994038,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0345,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "workbench",
+   "label": "Tall tool cabinet",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Equipment/Furniture_Workbench_Modular_A01/2026.10.09/sm_furniture_workbench_modular_a01_01.usd",
+   "size": [
+    0.714,
+    2.05,
+    1.445
+   ],
+   "triangles": 90358,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.3554,
+     0.0,
+     -0.7204
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "workbench-b",
+   "label": "Standard workbench",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Equipment/Furniture_Workbench_Standard_D01/2026.10.09/sm_furniture_workbench_standard_d01_01.usd",
+   "size": [
+    0.643,
+    1.56,
+    1.22
+   ],
+   "triangles": 1295656,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0081,
+     0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "bench-vise",
+   "label": "Bench vise",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Equipment/Equipment_Bench_Vise_A01/2026.10.09/sm_equipment_bench_vise_a01_01.usd",
+   "size": [
+    0.324,
+    0.18,
+    0.233
+   ],
+   "triangles": 106162,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0458,
+     0.0001,
+     -0.0003
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "tool-cabinet",
+   "label": "Rolling tool cabinet",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Tools/Toolboxes/Equipment_Rolling_Tool_Cabinet_A01/2026.10.09/sm_equipment_rolling_tool_cabinet_a01_01.usd",
+   "size": [
+    0.583,
+    1.038,
+    0.94
+   ],
+   "triangles": 500046,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0121,
+     0.0015,
+     -0.0446
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "bin-cart",
+   "label": "Parts bin cart",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Equipment/Carts/Equipment_Angle_Bin_Cart_D01/2026.10.09/sm_equipment_angle_bin_cart_d01_01.usd",
+   "size": [
+    0.914,
+    1.52,
+    1.061
+   ],
+   "triangles": 3265296,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0739,
+     0.0006,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "tier-cart",
+   "label": "Multi-tier bin cart",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Equipment/Carts/Equipment_Multi_Tier_Bin_Cart_C01/2026.10.09/sm_equipment_multi_tier_bin_cart_c01_01.usd",
+   "size": [
+    0.599,
+    1.205,
+    0.706
+   ],
+   "triangles": 345494,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0048,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "lift-table",
+   "label": "Scissor lift table",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Equipment/Equipment_LiftTable_ScissorMobile_A01/2026.10.09/sm_equipment_liftTable_scissorMobile_a01_01.usd",
+   "size": [
+    1.306,
+    1.134,
+    0.741
+   ],
+   "triangles": 443052,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0956,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "compressor",
+   "label": "Air compressor",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Equipment/Equipment_AirCompressor_A01/2026.10.09/sm_equipment_airCompressor_a01_01.usd",
+   "size": [
+    1.691,
+    1.18,
+    0.545
+   ],
+   "triangles": 537696,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0891,
+     -0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "steel-table",
+   "label": "Stainless steel table",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Equipment/Tables/Sm_Table_Metal_Stainless_A03_01/2026.10.09/sm_table_metal_stainless_a03_01.usd",
+   "size": [
+    1.8,
+    0.85,
+    0.699
+   ],
+   "triangles": 13912,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0006,
+     -0.7948,
+     0.001
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "utility-cart",
+   "label": "Utility cart",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Equipment/Carts/Equipment_Utility_Cart_E01/2026.10.09/sm_equipment_utility_cart_e01_01.usd",
+   "size": [
+    0.854,
+    0.907,
+    0.412
+   ],
+   "triangles": 347783,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0258,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "eyewash",
+   "label": "Eyewash and safety shower",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Safety/Safety_EyewashStation_Combo_Shower_A01/2026.10.09/sm_safety_eyewashStation_combo_shower_a01_01.usd",
+   "size": [
+    1.133,
+    2.319,
+    0.379
+   ],
+   "triangles": 113190,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.5664,
+     0.0003,
+     -0.0546
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "flammables-cabinet",
+   "label": "Flammables cabinet",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Safety/Sm_Cabinet_Drum_Flammable_A02_01/2026.10.08/sm_cabinet_drum_flammable_a02_01.usd",
+   "size": [
+    0.869,
+    1.651,
+    0.883
+   ],
+   "triangles": 185480,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     -0.0,
+     0.0081
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "surgical-table",
+   "label": "Operating table",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Room_and_Furniture/Table_Surgical_A01/2026.10.09/sm_table_surgical_a01_01.usd",
+   "size": [
+    2.206,
+    0.938,
+    0.686
+   ],
+   "triangles": 532862,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0464,
+     0.001,
+     -0.0001
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "anesthesia",
+   "label": "Anaesthesia machine",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Medical_Devices/Anesthesia_Machine_A01/2026.10.08/sm_anesthesia_machine_a01_01.usd",
+   "size": [
+    0.845,
+    1.702,
+    2.262
+   ],
+   "triangles": 665996,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0007,
+     0.0006,
+     -0.0492
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "surgeon-chair",
+   "label": "Surgeon's chair",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Room_and_Furniture/Chairs/Chair_Surgical_A01/2026.10.08/sm_chair_surgical_a01_01.usd",
+   "size": [
+    0.58,
+    0.888,
+    0.582
+   ],
+   "triangles": 930060,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0459,
+     0.0001,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "patient-chair",
+   "label": "Mobile patient chair",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Medical_Devices/Chair_Patient_Mobile_A01/2026.10.08/sm_chair_patient_mobile_a01_01.usd",
+   "size": [
+    0.936,
+    1.198,
+    0.786
+   ],
+   "triangles": 1876699,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0291,
+     0.0003,
+     0.0212
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "instrument-trolley",
+   "label": "Instrument trolley",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Trolleys/Trolley_Instrument_B01/2026.10.09/sm_trolley_instrument_b01_01.usd",
+   "size": [
+    1.056,
+    0.889,
+    0.578
+   ],
+   "triangles": 116792,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0461,
+     0.0,
+     0.0001
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "stool",
+   "label": "Mobile stool",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Room_and_Furniture/Chairs/Sm_Stool_Mobile_Padded_Vinyl_A01_01/2026.10.10/sm_stool_mobile_padded_vinyl_a01_01.usd",
+   "size": [
+    0.522,
+    0.56,
+    0.542
+   ],
+   "triangles": 68143,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0138,
+     0.0,
+     0.0003
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "mobile-cart",
+   "label": "Mobile cart",
+   "category": "hospital",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Hospital/Trolleys/Cart_Mobile_A01/2026.10.08/sm_cart_mobile_a01_01.usd",
+   "size": [
+    0.94,
+    1.087,
+    0.671
+   ],
+   "triangles": 157376,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0482,
+     0.0001,
+     0.0009
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "notebook",
+   "label": "Notebook",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Office/Supplies/Misc_Notebook_A01/2026.10.09/sm_misc_notebook_a01_01.usd",
+   "size": [
+    0.229,
+    0.01,
+    0.17
+   ],
+   "triangles": 5036,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0038,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "paper-stack",
+   "label": "Paper stack",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Office/Supplies/Sm_Paper_Stack_A01_01/2026.10.09/sm_paper_stack_a01_01.usd",
+   "size": [
+    0.225,
+    0.032,
+    0.308
+   ],
+   "triangles": 688,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0,
+     0.0009,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "desktop-pc",
+   "label": "Desktop computer",
+   "category": "commercial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Office/Sm_Computer_Desktop_Tower_A01_01/2026.10.09/sm_computer_desktop_tower_a01_01.usd",
+   "size": [
+    0.197,
+    0.49,
+    0.624
+   ],
+   "triangles": 85502,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0,
+     -0.0002
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "road-barrier",
+   "label": "Road works barrier",
+   "category": "outdoor",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Barriers/Sm_Barrier_Wall_Plastic_Orange_A03_01/2026.10.08/sm_barrier_wall_plastic_orange_a03_01.usd",
+   "size": [
+    1.829,
+    2.036,
+    0.472
+   ],
+   "triangles": 287330,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0019,
+     -0.0,
+     0.0004
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "metal-fence",
+   "label": "Metal barrier fence",
+   "category": "outdoor",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Barriers/Sm_Barrier_Fence_Metal_A02_01/2026.10.08/sm_barrier_fence_metal_a02_01.usd",
+   "size": [
+    1.23,
+    1.072,
+    0.23
+   ],
+   "triangles": 3388,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.5,
+     0.0001,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "safety-gate",
+   "label": "Safety gate",
+   "category": "industrial",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Barriers/Sm_Barrier_Gate_Safety_A02_01/2026.10.09/sm_barrier_gate_safety_a02_01.usd",
+   "size": [
+    6.106,
+    1.662,
+    0.487
+   ],
+   "triangles": 207938,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0051,
+     -0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "storage-box",
+   "label": "Storage box",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Containers/Storage_Box_A01/2026.10.09/sm_storage_box_a01_01.usd",
+   "size": [
+    0.755,
+    0.53,
+    1.047
+   ],
+   "triangles": 275406,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "pan",
+   "label": "Frying pan",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Kitchen/Cooking_Gear/Kitchenware_Pan_A01/2026.10.09/sm_kitchenware_pan_a01_01.usd",
+   "size": [
+    0.259,
+    0.044,
+    0.431
+   ],
+   "triangles": 12202,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0009,
+     0.0858
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "cutting-board",
+   "label": "Cutting board",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Kitchen/Cutting_Boards/Kitchenware_CuttingBoard_A01/2026.10.09/sm_kitchenware_cuttingBoard_a01_01.usd",
+   "size": [
+    0.014,
+    0.4,
+    0.214
+   ],
+   "triangles": 2360,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "mug",
+   "label": "Coffee mug",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Kitchen/Dishware/Dishware_Mug_Coffee_A01/2026.10.09/sm_dishware_mug_coffee_a01_01.usd",
+   "size": [
+    0.121,
+    0.097,
+    0.081
+   ],
+   "triangles": 11766,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0199,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "plate",
+   "label": "Plate",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Kitchen/Dishware/Dishware_Plastic_BigPlate_A01/2026.10.09/sm_dishware_plastic_bigPlate_a01_01.usd",
+   "size": [
+    0.172,
+    0.026,
+    0.177
+   ],
+   "triangles": 19488,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0001,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "bowl",
+   "label": "Bowl",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Kitchen/Dishware/Kitchenware_Bowl_B01/2026.10.09/sm_kitchenware_bowl_b01_01.usd",
+   "size": [
+    0.13,
+    0.06,
+    0.13
+   ],
+   "triangles": 5360,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "cup-paper",
+   "label": "Paper cup",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Kitchen/Dishware/Dishware_Cup_Paper_A01/2026.10.09/sm_dishware_cup_paper_a01_01.usd",
+   "size": [
+    0.08,
+    0.11,
+    0.08
+   ],
+   "triangles": 4270,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "book",
+   "label": "Book",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Residential/Personal_Items/Book_Open_A01/2026.10.08/sm_book_open_a01_01.usd",
+   "size": [
+    0.207,
+    0.037,
+    0.32
+   ],
+   "triangles": 29010,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     -0.0039,
+     0.0,
+     -0.004
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "tote-yellow",
+   "label": "Yellow tote",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Containers/Sm_Crate_Yellow_A07_01/2026.10.09/sm_crate_yellow_a07_01.usd",
+   "size": [
+    0.601,
+    0.17,
+    0.402
+   ],
+   "triangles": 49028,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
+  },
+  {
+   "id": "parcel",
+   "label": "Parcel",
+   "category": "pickable",
+   "usd": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/SimReady/Industrial/Warehouse/Containers/Sm_Box_Cardboard_A01_01/2026.10.08/sm_box_cardboard_a01_01.usd",
+   "size": [
+    0.699,
+    0.51,
+    0.521
+   ],
+   "triangles": 554,
+   "frame": {
+    "up": "Z",
+    "mpu": 1.0,
+    "pivot": [
+     0.0,
+     -0.0,
+     0.0
+    ]
+   },
+   "license": "CC-BY-4.0",
+   "author": "NVIDIA"
   }
  ]
 }

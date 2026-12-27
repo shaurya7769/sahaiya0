@@ -3,12 +3,14 @@
 // the agent or the goal and sits low enough to block a ground robot.
 
 import type { Entity, Project, RobotEntity, RobotSpec } from '../types';
-import type { Circle, EnvSpec, Rect } from './env';
+import { NavEnv, type Circle, type EnvSpec, type Rect } from './env';
 import { primitiveHeight } from '../lib/defaults';
 
 const D2R = Math.PI / 180;
 
 export function footprintRadius(spec: RobotSpec): number {
+  // A round base (robot vacuum) keeps its wheels inside the shell.
+  if (spec.base.shape === 'cylinder') return Math.max(spec.base.width, spec.base.length) / 2 + 0.005;
   const halfW = spec.base.width / 2 + (spec.drive === 'differential' ? spec.wheels.width + 0.005 : 0);
   return Math.hypot(halfW, spec.base.length / 2) * 0.92;
 }
@@ -92,8 +94,8 @@ export function projectToEnvSpec(p: Project): EnvSpec {
   }
   const half = p.environment.groundSize / 2;
   const lidar = agent.robot.sensors.lidar;
-  return {
-    bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half },
+  const spec: EnvSpec = {
+    bounds: p.scenario?.bounds ? { ...p.scenario.bounds } : { minX: -half, maxX: half, minZ: -half, maxZ: half },
     rects,
     circles,
     agent: {
@@ -117,4 +119,55 @@ export function projectToEnvSpec(p: Project): EnvSpec {
     },
     rewards: { ...p.rl.rewards },
   };
+  if (p.scenario) {
+    const probe = new NavEnv({ ...spec, guide: true }, 1);
+    spec.goals = scenarioGoals(p, rects, circles, footprintRadius(agent.robot), probe.reachableFromStart());
+  }
+  return spec;
+}
+
+function hits(x: number, z: number, r: number, rects: Rect[], circles: Circle[]): boolean {
+  for (const c of circles) if (Math.hypot(x - c.x, z - c.z) < r + c.r) return true;
+  for (const q of rects) {
+    const dx = x - q.x, dz = z - q.z, cs = Math.cos(q.yaw), sn = Math.sin(q.yaw);
+    const lx = cs * dx - sn * dz, lz = sn * dx + cs * dz;
+    const px = Math.max(-q.hw, Math.min(q.hw, lx)), pz = Math.max(-q.hd, Math.min(q.hd, lz));
+    if (Math.hypot(lx - px, lz - pz) < r) return true;
+  }
+  return false;
+}
+
+/**
+ * RL goals for a scenario: every task point and every spot where the robot uses an object,
+ * moved to the nearest free spot the robot fits in (an object's own spot is inside furniture).
+ */
+export function scenarioGoals(p: Project, rects: Rect[], circles: Circle[], radius: number, reachable?: (x: number, z: number) => boolean): { x: number; z: number }[] {
+  const s = p.scenario!;
+  const r = radius + 0.05;
+  const b = s.bounds;
+  const snap = (x0: number, z0: number, max: number) => {
+    for (let d = 0; d <= max + 1e-9; d += 0.05) {
+      const n = d === 0 ? 1 : Math.max(8, Math.round((2 * Math.PI * d) / 0.05));
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * 2 * Math.PI;
+        const x = x0 + d * Math.cos(a), z = z0 + d * Math.sin(a);
+        const out = b && (x - r < b.minX || x + r > b.maxX || z - r < b.minZ || z + r > b.maxZ);
+        if (!out && !hits(x, z, r, rects, circles)) return { x: +x.toFixed(3), z: +z.toFixed(3) };
+      }
+    }
+    return null;
+  };
+  // Each goal is a list of candidates in order of preference; the first one the robot can reach wins.
+  const groups: { x: number; z: number }[][] = s.taskPoints.map((t) => [snap(t.x, t.z, 0.6)].filter((q): q is { x: number; z: number } => !!q));
+  for (const f of s.functions ?? []) {
+    // the sides of a table or bed; the front of an appliance; next to a small item
+    const max = f.use === 'reach' ? radius + s.minClearance + 0.75 : 0.3;
+    groups.push(f.stands.map((q) => snap(q.x, q.z, max)).filter((q): q is { x: number; z: number } => !!q));
+  }
+  const out: { x: number; z: number }[] = [];
+  for (const cands of groups) {
+    const best = cands.find((q) => !reachable || reachable(q.x, q.z)) ?? cands[0];
+    if (best && !out.some((o) => Math.hypot(o.x - best.x, o.z - best.z) < 0.2)) out.push(best);
+  }
+  return out;
 }

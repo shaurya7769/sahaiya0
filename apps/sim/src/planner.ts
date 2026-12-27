@@ -40,16 +40,32 @@ export class GridPlanner {
     return { x: ((i % this.cols) + 0.5) * this.res, z: (Math.floor(i / this.cols) + 0.5) * this.res };
   }
 
-  /** Nearest free cell (breadth-first), for targets that sit next to furniture. */
-  private nearestFree(i: number): number {
-    if (!this.blocked[i]) return i;
+  /** Free cells connected to `from` (flood fill), so targets snap to a spot the actor can reach. */
+  private connected(from: number): Uint8Array {
+    const mark = new Uint8Array(this.blocked.length);
+    mark[from] = 1;
+    const queue = [from];
+    for (let h = 0; h < queue.length; h++) {
+      for (const n of this.neighbours(queue[h])) {
+        if (mark[n]) continue;
+        mark[n] = 1;
+        queue.push(n);
+      }
+    }
+    return mark;
+  }
+
+  /** Nearest free cell (breadth-first), for targets that sit next to furniture. With `within`, only cells in that set count. */
+  private nearestFree(i: number, within?: Uint8Array): number {
+    const ok = (n: number) => !this.blocked[n] && (!within || within[n] === 1);
+    if (ok(i)) return i;
     const seen = new Set([i]);
     const queue = [i];
     while (queue.length) {
       const cur = queue.shift()!;
       for (const n of this.neighbours(cur, true)) {
         if (seen.has(n)) continue;
-        if (!this.blocked[n]) return n;
+        if (ok(n)) return n;
         seen.add(n);
         queue.push(n);
       }
@@ -74,7 +90,7 @@ export class GridPlanner {
 
   plan(from: Point, to: Point): Point[] {
     const start = this.nearestFree(this.cell(from));
-    const goal = this.nearestFree(this.cell(to));
+    const goal = this.nearestFree(this.cell(to), this.connected(start));
     const g = new Map<number, number>([[start, 0]]);
     const came = new Map<number, number>();
     const open: { i: number; f: number }[] = [{ i: start, f: 0 }];

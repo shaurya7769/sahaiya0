@@ -12,7 +12,7 @@ Bakes the NVIDIA SimReady assets used by Sim Studio's scenarios into small web G
   texture (from NVIDIA's 256 px thumbnails). It also records the source up axis, units and pivot,
   which the studio's USDA export uses to place the original USD exactly where the GLB was.
 - `optimize.mjs` merges, welds, simplifies to a triangle budget, quantizes and meshopt-compresses
-  each GLB (a 4.4 MB sofa becomes about 270 KB; all 67 assets are about 22 MB).
+  each GLB (a 4.4 MB sofa becomes about 270 KB; all 116 assets are about 35 MB).
 
 ```bash
 pip install usd-core numpy

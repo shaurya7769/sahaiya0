@@ -1,407 +1,701 @@
 {
-  "about": "Curated NVIDIA SimReady assets (CC-BY 4.0) baked into web GLBs for Sim Studio scenarios. Paths are relative to Assets/Isaac/6.3/Isaac/SimReady/ without the version folder; the build picks the version listed in NVIDIA's manifest.csv.",
-  "items": [
-    {
-      "id": "armchair-grey",
-      "label": "Armchair, grey leather",
-      "category": "home",
-      "path": "Residential/Furnishing/Sofa_Soft_B01"
-    },
-    {
-      "id": "armchair-b",
-      "label": "Armchair B",
-      "category": "home",
-      "path": "Residential/Furnishing/Sofa_Soft_B02"
-    },
-    {
-      "id": "sofa-c",
-      "label": "Sofa",
-      "category": "home",
-      "path": "Residential/Furnishing/Sofa_Soft_B03"
-    },
-    {
-      "id": "coffee-table",
-      "label": "Low coffee table",
-      "category": "home",
-      "path": "Residential/Furnishing/Tables/Furniture_Table_Coffee_Low_A01"
-    },
-    {
-      "id": "bedside-table",
-      "label": "Bedside table",
-      "category": "home",
-      "path": "Residential/Furnishing/Tables/Table_Bedside_B01"
-    },
-    {
-      "id": "desk",
-      "label": "Desk",
-      "category": "office",
-      "path": "Residential/Furnishing/Tables/Desk_A01"
-    },
-    {
-      "id": "tv",
-      "label": "Television",
-      "category": "home",
-      "path": "Residential/Appliances/TV_A01"
-    },
-    {
-      "id": "humidifier",
-      "label": "Humidifier",
-      "category": "home",
-      "path": "Residential/Appliances/Humidifier_A01"
-    },
-    {
-      "id": "heater",
-      "label": "Portable heater",
-      "category": "home",
-      "path": "Residential/Appliances/Climate_Heater_PortableElectric_A01"
-    },
-    {
-      "id": "water-cooler",
-      "label": "Water cooler",
-      "category": "office",
-      "path": "Residential/Appliances/Sm_Water_Cooler_A01_01"
-    },
-    {
-      "id": "vase",
-      "label": "Glass vase",
-      "category": "home",
-      "path": "Residential/Decor/Misc_Glass_Vase_A01"
-    },
-    {
-      "id": "bedside-lamp",
-      "label": "Bedside lamp",
-      "category": "home",
-      "path": "Lighting/Industrial/Fixtures/Lamp_Table_Bedside_A01"
-    },
-    {
-      "id": "toilet",
-      "label": "Toilet",
-      "category": "home",
-      "path": "Residential/Furnishing/Bathroom_Fixtures/Toilet_A01"
-    },
-    {
-      "id": "washbasin",
-      "label": "Wash basin",
-      "category": "home",
-      "path": "Hospital/Room_and_Furniture/WashBasin_A01"
-    },
-    {
-      "id": "kitchen-counter",
-      "label": "Kitchen counter",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Counters/Fixture_Counter_A01"
-    },
-    {
-      "id": "kitchen-island",
-      "label": "Kitchen island",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Counters/Fixture_Island_A01"
-    },
-    {
-      "id": "kitchenette",
-      "label": "Kitchenette module (sink, hob, cabinets)",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Cabinets/FacilitySystem_Kitchenette_Module_A01"
-    },
-    {
-      "id": "coffee-station",
-      "label": "Coffee station counter",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Counters/Furniture_Counter_CoffeeStation_A01"
-    },
-    {
-      "id": "fridge",
-      "label": "Refrigerator",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Appliances/Appliance_Refrigerator_A01"
-    },
-    {
-      "id": "fridge-b",
-      "label": "Refrigerator, double door",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Appliances/Refrigerator_B01"
-    },
-    {
-      "id": "dishwasher",
-      "label": "Dishwasher",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Appliances/Appliance_Dishwasher_A01"
-    },
-    {
-      "id": "extractor",
-      "label": "Cooker hood",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Appliances/Appliance_Extractor_A01"
-    },
-    {
-      "id": "toaster",
-      "label": "Toaster",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Appliances/Appliance_Toaster_A01"
-    },
-    {
-      "id": "kettle",
-      "label": "Kettle",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Appliances/Kitchenware_Kettle_A01"
-    },
-    {
-      "id": "catering-trolley",
-      "label": "Catering trolley",
-      "category": "kitchen",
-      "path": "Residential/Kitchen/Trolley_Catering_A01"
-    },
-    {
-      "id": "office-chair",
-      "label": "Office chair",
-      "category": "office",
-      "path": "Residential/Office/Sm_Chair_Office_Fabric_Manager_A01_01"
-    },
-    {
-      "id": "office-chair-black",
-      "label": "Office chair, black",
-      "category": "office",
-      "path": "Residential/Office/Sm_Chair_Office_Amf_Black_A01_01"
-    },
-    {
-      "id": "monitor",
-      "label": "Monitor",
-      "category": "office",
-      "path": "Residential/Office/Sm_Computer_Monitor_Office_A01_01"
-    },
-    {
-      "id": "printer",
-      "label": "Office printer",
-      "category": "office",
-      "path": "Residential/Office/Sm_Computer_Printer_Office_A01_01"
-    },
-    {
-      "id": "file-cabinet",
-      "label": "Tall storage cabinet",
-      "category": "office",
-      "path": "Hospital/Room_and_Furniture/File_Cabinets/Cabinet_File_A01"
-    },
-    {
-      "id": "file-cabinet-tall",
-      "label": "Low storage cabinet",
-      "category": "office",
-      "path": "Hospital/Room_and_Furniture/File_Cabinets/Cabinet_File_C01"
-    },
-    {
-      "id": "hospital-bed",
-      "label": "Hospital bed",
-      "category": "hospital",
-      "path": "Hospital/Room_and_Furniture/Bed_Hospital_Standard_A01"
-    },
-    {
-      "id": "bed-head-unit",
-      "label": "Bed head unit (gases, sockets)",
-      "category": "hospital",
-      "path": "Hospital/Medical_Devices/Unit_Head_Bed_A01"
-    },
-    {
-      "id": "iv-pole",
-      "label": "IV pole",
-      "category": "hospital",
-      "path": "Hospital/Trolleys/IV_Pole_A01"
-    },
-    {
-      "id": "drug-cabinet",
-      "label": "Drug cabinet",
-      "category": "hospital",
-      "path": "Hospital/Room_and_Furniture/Cabinet_For_Drugs_A01"
-    },
-    {
-      "id": "visitor-chair",
-      "label": "Visitor chair",
-      "category": "hospital",
-      "path": "Hospital/Room_and_Furniture/Chairs/Chair_Hospital_B01"
-    },
-    {
-      "id": "privacy-screen",
-      "label": "Privacy screen",
-      "category": "hospital",
-      "path": "Hospital/Room_and_Furniture/Hospital_Screens/Screen_Hospital_A01"
-    },
-    {
-      "id": "medical-cart",
-      "label": "Medical utility cart",
-      "category": "hospital",
-      "path": "Hospital/Trolleys/Cart_Medical_Utility_A01"
-    },
-    {
-      "id": "computer-cart",
-      "label": "Computer cart",
-      "category": "hospital",
-      "path": "Hospital/Trolleys/Sm_Cart_Computer_A01_01"
-    },
-    {
-      "id": "cleaning-trolley",
-      "label": "Cleaning trolley",
-      "category": "hospital",
-      "path": "Hospital/Trolleys/Sm_Trolley_Cleaning_A01_01"
-    },
-    {
-      "id": "trash-trolley",
-      "label": "Waste trolley",
-      "category": "hospital",
-      "path": "Hospital/Trolleys/Equipment_Trash_Trolley_A01"
-    },
-    {
-      "id": "wheelchair",
-      "label": "Patient wheelchair",
-      "category": "hospital",
-      "path": "Hospital/Medical_Devices/Chair_Patient_Mobile_A01"
-    },
-    {
-      "id": "rack-empty",
-      "label": "Pallet rack, empty",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Racks/Sm_Rack_Large_Empty_A01_01"
-    },
-    {
-      "id": "rack-loaded",
-      "label": "Pallet rack, loaded",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Racks/Sm_Rack_Composition_A04_01"
-    },
-    {
-      "id": "rack-loaded-b",
-      "label": "Pallet rack, loaded B",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Racks/Sm_Rack_Composition_A05_01"
-    },
-    {
-      "id": "shelf-heavy",
-      "label": "Heavy-duty steel shelf",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Racks/Sm_Shelve_Steel_HeavyDuty_A06_01"
-    },
-    {
-      "id": "shelf-basic",
-      "label": "Storage shelf",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Racks/Storage_Shelf_Basic_A01"
-    },
-    {
-      "id": "pallet",
-      "label": "Wooden pallet",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Sm_Pallet_A01_01"
-    },
-    {
-      "id": "pallet-loaded",
-      "label": "Loaded pallet",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Containers/Sm_Pallet_Assembly_A02_01"
-    },
-    {
-      "id": "pallet-loaded-b",
-      "label": "Loaded pallet B",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Containers/Sm_Pallet_Assembly_B01_01"
-    },
-    {
-      "id": "crate-blue",
-      "label": "Plastic crate",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Containers/Sm_Crate_Blue_A01_01"
-    },
-    {
-      "id": "box",
-      "label": "Small parcel box",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Containers/Sm_Box_Corrugated_Brown_B04_01"
-    },
-    {
-      "id": "forklift",
-      "label": "Pallet stacker",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Sm_Vehicle_Forklift_Orange_A01_01"
-    },
-    {
-      "id": "pallet-jack",
-      "label": "Pallet jack",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Sm_PalletJack_LowProfile_A01_01"
-    },
-    {
-      "id": "hand-truck",
-      "label": "Hand truck",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Carts/Sm_HandTruck_Convertible_Steel_Red_A01_01"
-    },
-    {
-      "id": "luggage-cart",
-      "label": "Platform trolley",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Carts/Sm_Cart_Luggage_Platform_A01_01"
-    },
-    {
-      "id": "conveyor",
-      "label": "Belt conveyor",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Sm_Conveyor_Belt_A05_01"
-    },
-    {
-      "id": "packing-table",
-      "label": "Packing table",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Tables/Sm_Table_Packing_Heavyduty_C01_01"
-    },
-    {
-      "id": "robot-charger",
-      "label": "Robot charging station (4 docks)",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Equipment_Robot_Charger_A01"
-    },
-    {
-      "id": "fence",
-      "label": "Metal safety fence",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Barriers/Sm_Barrier_Fence_Metal_A02_01"
-    },
-    {
-      "id": "barricade",
-      "label": "Barricade",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Barriers/Environment_Barricade_A01"
-    },
-    {
-      "id": "rail-guard",
-      "label": "Rack end guard rail",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Barriers/Sm_Rail_Guard_A09_01"
-    },
-    {
-      "id": "rolling-ladder",
-      "label": "Rolling ladder",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/Sm_Ladder_Rolling_Yellow_A02_01"
-    },
-    {
-      "id": "lockers",
-      "label": "Locker unit",
-      "category": "warehouse",
-      "path": "Industrial/Warehouse/Equipment/FacilityFurniture_LockerUnit_MultiDoor_A01"
-    },
-    {
-      "id": "extinguisher-stand",
-      "label": "Fire extinguisher stand",
-      "category": "safety",
-      "path": "Industrial/Safety/Sm_FireExtinguisher_Stand_A01_01"
-    },
-    {
-      "id": "first-aid-trolley",
-      "label": "First aid point",
-      "category": "safety",
-      "path": "Industrial/Safety/Construction_FirstAidPoint_Trolley_A01"
-    },
-    {
-      "id": "spill-kit",
-      "label": "Spill kit cabinet",
-      "category": "safety",
-      "path": "Industrial/Safety/FireProtection_SpillKit_Cabinet_Wheeled_A01"
-    }
-  ]
+ "about": "Curated NVIDIA SimReady assets (CC-BY 4.0) baked into web GLBs for Sim Studio scenarios. Paths are relative to Assets/Isaac/6.3/Isaac/SimReady/ without the version folder; the build picks the version listed in NVIDIA's manifest.csv.",
+ "items": [
+  {
+   "id": "armchair-grey",
+   "label": "Armchair, grey leather",
+   "category": "home",
+   "path": "Residential/Furnishing/Sofa_Soft_B01"
+  },
+  {
+   "id": "armchair-b",
+   "label": "Armchair B",
+   "category": "home",
+   "path": "Residential/Furnishing/Sofa_Soft_B02"
+  },
+  {
+   "id": "sofa-c",
+   "label": "Sofa",
+   "category": "home",
+   "path": "Residential/Furnishing/Sofa_Soft_B03"
+  },
+  {
+   "id": "coffee-table",
+   "label": "Low coffee table",
+   "category": "home",
+   "path": "Residential/Furnishing/Tables/Furniture_Table_Coffee_Low_A01"
+  },
+  {
+   "id": "bedside-table",
+   "label": "Bedside table",
+   "category": "home",
+   "path": "Residential/Furnishing/Tables/Table_Bedside_B01"
+  },
+  {
+   "id": "desk",
+   "label": "Desk",
+   "category": "office",
+   "path": "Residential/Furnishing/Tables/Desk_A01"
+  },
+  {
+   "id": "tv",
+   "label": "Television",
+   "category": "home",
+   "path": "Residential/Appliances/TV_A01"
+  },
+  {
+   "id": "humidifier",
+   "label": "Humidifier",
+   "category": "home",
+   "path": "Residential/Appliances/Humidifier_A01"
+  },
+  {
+   "id": "heater",
+   "label": "Portable heater",
+   "category": "home",
+   "path": "Residential/Appliances/Climate_Heater_PortableElectric_A01"
+  },
+  {
+   "id": "water-cooler",
+   "label": "Water cooler",
+   "category": "office",
+   "path": "Residential/Appliances/Sm_Water_Cooler_A01_01"
+  },
+  {
+   "id": "vase",
+   "label": "Glass vase",
+   "category": "home",
+   "path": "Residential/Decor/Misc_Glass_Vase_A01"
+  },
+  {
+   "id": "bedside-lamp",
+   "label": "Bedside lamp",
+   "category": "home",
+   "path": "Lighting/Industrial/Fixtures/Lamp_Table_Bedside_A01"
+  },
+  {
+   "id": "toilet",
+   "label": "Toilet",
+   "category": "home",
+   "path": "Residential/Furnishing/Bathroom_Fixtures/Toilet_A01"
+  },
+  {
+   "id": "washbasin",
+   "label": "Wash basin",
+   "category": "home",
+   "path": "Hospital/Room_and_Furniture/WashBasin_A01"
+  },
+  {
+   "id": "kitchen-counter",
+   "label": "Kitchen counter",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Counters/Fixture_Counter_A01"
+  },
+  {
+   "id": "kitchen-island",
+   "label": "Kitchen island",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Counters/Fixture_Island_A01"
+  },
+  {
+   "id": "kitchenette",
+   "label": "Kitchenette module (sink, hob, cabinets)",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Cabinets/FacilitySystem_Kitchenette_Module_A01"
+  },
+  {
+   "id": "coffee-station",
+   "label": "Coffee station counter",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Counters/Furniture_Counter_CoffeeStation_A01"
+  },
+  {
+   "id": "fridge",
+   "label": "Refrigerator",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Appliances/Appliance_Refrigerator_A01"
+  },
+  {
+   "id": "fridge-b",
+   "label": "Refrigerator, double door",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Appliances/Refrigerator_B01"
+  },
+  {
+   "id": "dishwasher",
+   "label": "Dishwasher",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Appliances/Appliance_Dishwasher_A01"
+  },
+  {
+   "id": "extractor",
+   "label": "Cooker hood",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Appliances/Appliance_Extractor_A01"
+  },
+  {
+   "id": "toaster",
+   "label": "Toaster",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Appliances/Appliance_Toaster_A01"
+  },
+  {
+   "id": "kettle",
+   "label": "Kettle",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Appliances/Kitchenware_Kettle_A01"
+  },
+  {
+   "id": "catering-trolley",
+   "label": "Catering trolley",
+   "category": "kitchen",
+   "path": "Residential/Kitchen/Trolley_Catering_A01"
+  },
+  {
+   "id": "office-chair",
+   "label": "Office chair",
+   "category": "office",
+   "path": "Residential/Office/Sm_Chair_Office_Fabric_Manager_A01_01"
+  },
+  {
+   "id": "office-chair-black",
+   "label": "Office chair, black",
+   "category": "office",
+   "path": "Residential/Office/Sm_Chair_Office_Amf_Black_A01_01"
+  },
+  {
+   "id": "monitor",
+   "label": "Monitor",
+   "category": "office",
+   "path": "Residential/Office/Sm_Computer_Monitor_Office_A01_01"
+  },
+  {
+   "id": "printer",
+   "label": "Office printer",
+   "category": "office",
+   "path": "Residential/Office/Sm_Computer_Printer_Office_A01_01"
+  },
+  {
+   "id": "file-cabinet",
+   "label": "Tall storage cabinet",
+   "category": "office",
+   "path": "Hospital/Room_and_Furniture/File_Cabinets/Cabinet_File_A01"
+  },
+  {
+   "id": "file-cabinet-tall",
+   "label": "Low storage cabinet",
+   "category": "office",
+   "path": "Hospital/Room_and_Furniture/File_Cabinets/Cabinet_File_C01"
+  },
+  {
+   "id": "hospital-bed",
+   "label": "Hospital bed",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Bed_Hospital_Standard_A01"
+  },
+  {
+   "id": "bed-head-unit",
+   "label": "Bed head unit (gases, sockets)",
+   "category": "hospital",
+   "path": "Hospital/Medical_Devices/Unit_Head_Bed_A01"
+  },
+  {
+   "id": "iv-pole",
+   "label": "IV pole",
+   "category": "hospital",
+   "path": "Hospital/Trolleys/IV_Pole_A01"
+  },
+  {
+   "id": "drug-cabinet",
+   "label": "Drug cabinet",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Cabinet_For_Drugs_A01"
+  },
+  {
+   "id": "visitor-chair",
+   "label": "Visitor chair",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Chairs/Chair_Hospital_B01"
+  },
+  {
+   "id": "privacy-screen",
+   "label": "Privacy screen",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Hospital_Screens/Screen_Hospital_A01"
+  },
+  {
+   "id": "medical-cart",
+   "label": "Medical utility cart",
+   "category": "hospital",
+   "path": "Hospital/Trolleys/Cart_Medical_Utility_A01"
+  },
+  {
+   "id": "computer-cart",
+   "label": "Computer cart",
+   "category": "hospital",
+   "path": "Hospital/Trolleys/Sm_Cart_Computer_A01_01"
+  },
+  {
+   "id": "cleaning-trolley",
+   "label": "Cleaning trolley",
+   "category": "hospital",
+   "path": "Hospital/Trolleys/Sm_Trolley_Cleaning_A01_01"
+  },
+  {
+   "id": "trash-trolley",
+   "label": "Waste trolley",
+   "category": "hospital",
+   "path": "Hospital/Trolleys/Equipment_Trash_Trolley_A01"
+  },
+  {
+   "id": "wheelchair",
+   "label": "Patient wheelchair",
+   "category": "hospital",
+   "path": "Hospital/Medical_Devices/Chair_Patient_Mobile_A01"
+  },
+  {
+   "id": "rack-empty",
+   "label": "Pallet rack, empty",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Racks/Sm_Rack_Large_Empty_A01_01"
+  },
+  {
+   "id": "rack-loaded",
+   "label": "Pallet rack, loaded",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Racks/Sm_Rack_Composition_A04_01"
+  },
+  {
+   "id": "rack-loaded-b",
+   "label": "Pallet rack, loaded B",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Racks/Sm_Rack_Composition_A05_01"
+  },
+  {
+   "id": "shelf-heavy",
+   "label": "Heavy-duty steel shelf",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Racks/Sm_Shelve_Steel_HeavyDuty_A06_01"
+  },
+  {
+   "id": "shelf-basic",
+   "label": "Storage shelf",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Racks/Storage_Shelf_Basic_A01"
+  },
+  {
+   "id": "pallet",
+   "label": "Wooden pallet",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Sm_Pallet_A01_01"
+  },
+  {
+   "id": "pallet-loaded",
+   "label": "Loaded pallet",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Containers/Sm_Pallet_Assembly_A02_01"
+  },
+  {
+   "id": "pallet-loaded-b",
+   "label": "Loaded pallet B",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Containers/Sm_Pallet_Assembly_B01_01"
+  },
+  {
+   "id": "crate-blue",
+   "label": "Plastic crate",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Containers/Sm_Crate_Blue_A01_01"
+  },
+  {
+   "id": "box",
+   "label": "Small parcel box",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Containers/Sm_Box_Corrugated_Brown_B04_01"
+  },
+  {
+   "id": "forklift",
+   "label": "Pallet stacker",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Sm_Vehicle_Forklift_Orange_A01_01"
+  },
+  {
+   "id": "pallet-jack",
+   "label": "Pallet jack",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Sm_PalletJack_LowProfile_A01_01"
+  },
+  {
+   "id": "hand-truck",
+   "label": "Hand truck",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Carts/Sm_HandTruck_Convertible_Steel_Red_A01_01"
+  },
+  {
+   "id": "luggage-cart",
+   "label": "Platform trolley",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Carts/Sm_Cart_Luggage_Platform_A01_01"
+  },
+  {
+   "id": "conveyor",
+   "label": "Belt conveyor",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Sm_Conveyor_Belt_A05_01"
+  },
+  {
+   "id": "packing-table",
+   "label": "Packing table",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Tables/Sm_Table_Packing_Heavyduty_C01_01"
+  },
+  {
+   "id": "robot-charger",
+   "label": "Robot charging station (4 docks)",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Equipment_Robot_Charger_A01"
+  },
+  {
+   "id": "fence",
+   "label": "Metal safety fence",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Barriers/Sm_Barrier_Fence_Metal_A02_01"
+  },
+  {
+   "id": "barricade",
+   "label": "Barricade",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Barriers/Environment_Barricade_A01"
+  },
+  {
+   "id": "rail-guard",
+   "label": "Rack end guard rail",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Barriers/Sm_Rail_Guard_A09_01"
+  },
+  {
+   "id": "rolling-ladder",
+   "label": "Rolling ladder",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/Sm_Ladder_Rolling_Yellow_A02_01"
+  },
+  {
+   "id": "lockers",
+   "label": "Locker unit",
+   "category": "warehouse",
+   "path": "Industrial/Warehouse/Equipment/FacilityFurniture_LockerUnit_MultiDoor_A01"
+  },
+  {
+   "id": "extinguisher-stand",
+   "label": "Fire extinguisher stand",
+   "category": "safety",
+   "path": "Industrial/Safety/Sm_FireExtinguisher_Stand_A01_01"
+  },
+  {
+   "id": "first-aid-trolley",
+   "label": "First aid point",
+   "category": "safety",
+   "path": "Industrial/Safety/Construction_FirstAidPoint_Trolley_A01"
+  },
+  {
+   "id": "spill-kit",
+   "label": "Spill kit cabinet",
+   "category": "safety",
+   "path": "Industrial/Safety/FireProtection_SpillKit_Cabinet_Wheeled_A01"
+  },
+  {
+   "id": "wall-toilet",
+   "label": "Wall-hung toilet",
+   "category": "washroom",
+   "path": "Residential/Furnishing/Bathroom_Fixtures/Sanitary_Toilet_WallMounted_A01"
+  },
+  {
+   "id": "urinal",
+   "label": "Urinal",
+   "category": "washroom",
+   "path": "Residential/Furnishing/Bathroom_Fixtures/Sanitary_Urinal_WallMounted_A01"
+  },
+  {
+   "id": "wall-mirror",
+   "label": "Wall mirror",
+   "category": "washroom",
+   "path": "Residential/Furnishing/Bathroom_Fixtures/Fixture_Mirror_WallMounted_A01"
+  },
+  {
+   "id": "hand-dryer",
+   "label": "Hand dryer",
+   "category": "washroom",
+   "path": "Residential/Appliances/Appliance_HandDryer_Automatic_A01"
+  },
+  {
+   "id": "soap-dispenser",
+   "label": "Soap dispenser",
+   "category": "washroom",
+   "path": "Residential/Furnishing/Bathroom_Fixtures/Fixture_SoapDispenser_WallMounted_A01"
+  },
+  {
+   "id": "paper-holder",
+   "label": "Toilet paper holder",
+   "category": "washroom",
+   "path": "Residential/Bathroom/Fixture_ToiletPaperHolder_Double_A01"
+  },
+  {
+   "id": "wall-sink",
+   "label": "Wall-hung sink",
+   "category": "washroom",
+   "path": "Hospital/Room_and_Furniture/Sanitary_Sink_WallMounted_A01"
+  },
+  {
+   "id": "scrub-sink",
+   "label": "Surgical scrub sink",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Sink_Surgical_A01"
+  },
+  {
+   "id": "bin-office",
+   "label": "Office waste bin",
+   "category": "commercial",
+   "path": "Industrial/Warehouse/Containers/Sm_TrashCan_Office_Gray_A03_01"
+  },
+  {
+   "id": "bin-wheeled",
+   "label": "Wheelie bin",
+   "category": "outdoor",
+   "path": "Industrial/Warehouse/Containers/Sm_TrashCan_Wheeled_Green_A01_01"
+  },
+  {
+   "id": "bin-recycling",
+   "label": "Recycling station",
+   "category": "commercial",
+   "path": "Industrial/Warehouse/Containers/WasteManagement_RecyclingBin_MultiStream_A01"
+  },
+  {
+   "id": "bin-street",
+   "label": "Street litter bin",
+   "category": "outdoor",
+   "path": "Industrial/Warehouse/Containers/Sm_TrashCan_Domed_Blue_B01_01"
+  },
+  {
+   "id": "vending-coffee",
+   "label": "Coffee vending machine",
+   "category": "commercial",
+   "path": "Industrial/Machines/Vending_Machines/Machine_Coffee_Vending_A01"
+  },
+  {
+   "id": "vending-snacks",
+   "label": "Snack and drink vending machine",
+   "category": "commercial",
+   "path": "Industrial/Machines/Vending_Machines/Machine_Vending_SnacksDrinks_A01"
+  },
+  {
+   "id": "workbench",
+   "label": "Tall tool cabinet",
+   "category": "industrial",
+   "path": "Industrial/Equipment/Furniture_Workbench_Modular_A01"
+  },
+  {
+   "id": "workbench-b",
+   "label": "Standard workbench",
+   "category": "industrial",
+   "path": "Industrial/Equipment/Furniture_Workbench_Standard_D01"
+  },
+  {
+   "id": "bench-vise",
+   "label": "Bench vise",
+   "category": "industrial",
+   "path": "Industrial/Equipment/Equipment_Bench_Vise_A01"
+  },
+  {
+   "id": "tool-cabinet",
+   "label": "Rolling tool cabinet",
+   "category": "industrial",
+   "path": "Industrial/Tools/Toolboxes/Equipment_Rolling_Tool_Cabinet_A01"
+  },
+  {
+   "id": "bin-cart",
+   "label": "Parts bin cart",
+   "category": "industrial",
+   "path": "Industrial/Warehouse/Equipment/Carts/Equipment_Angle_Bin_Cart_D01"
+  },
+  {
+   "id": "tier-cart",
+   "label": "Multi-tier bin cart",
+   "category": "industrial",
+   "path": "Industrial/Warehouse/Equipment/Carts/Equipment_Multi_Tier_Bin_Cart_C01"
+  },
+  {
+   "id": "lift-table",
+   "label": "Scissor lift table",
+   "category": "industrial",
+   "path": "Industrial/Warehouse/Equipment/Equipment_LiftTable_ScissorMobile_A01"
+  },
+  {
+   "id": "compressor",
+   "label": "Air compressor",
+   "category": "industrial",
+   "path": "Industrial/Equipment/Equipment_AirCompressor_A01"
+  },
+  {
+   "id": "steel-table",
+   "label": "Stainless steel table",
+   "category": "industrial",
+   "path": "Industrial/Warehouse/Equipment/Tables/Sm_Table_Metal_Stainless_A03_01"
+  },
+  {
+   "id": "utility-cart",
+   "label": "Utility cart",
+   "category": "industrial",
+   "path": "Industrial/Warehouse/Equipment/Carts/Equipment_Utility_Cart_E01"
+  },
+  {
+   "id": "eyewash",
+   "label": "Eyewash and safety shower",
+   "category": "industrial",
+   "path": "Industrial/Safety/Safety_EyewashStation_Combo_Shower_A01"
+  },
+  {
+   "id": "flammables-cabinet",
+   "label": "Flammables cabinet",
+   "category": "industrial",
+   "path": "Industrial/Safety/Sm_Cabinet_Drum_Flammable_A02_01"
+  },
+  {
+   "id": "surgical-table",
+   "label": "Operating table",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Table_Surgical_A01"
+  },
+  {
+   "id": "anesthesia",
+   "label": "Anaesthesia machine",
+   "category": "hospital",
+   "path": "Hospital/Medical_Devices/Anesthesia_Machine_A01"
+  },
+  {
+   "id": "surgeon-chair",
+   "label": "Surgeon's chair",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Chairs/Chair_Surgical_A01"
+  },
+  {
+   "id": "patient-chair",
+   "label": "Mobile patient chair",
+   "category": "hospital",
+   "path": "Hospital/Medical_Devices/Chair_Patient_Mobile_A01"
+  },
+  {
+   "id": "instrument-trolley",
+   "label": "Instrument trolley",
+   "category": "hospital",
+   "path": "Hospital/Trolleys/Trolley_Instrument_B01"
+  },
+  {
+   "id": "stool",
+   "label": "Mobile stool",
+   "category": "hospital",
+   "path": "Hospital/Room_and_Furniture/Chairs/Sm_Stool_Mobile_Padded_Vinyl_A01_01"
+  },
+  {
+   "id": "mobile-cart",
+   "label": "Mobile cart",
+   "category": "hospital",
+   "path": "Hospital/Trolleys/Cart_Mobile_A01"
+  },
+  {
+   "id": "notebook",
+   "label": "Notebook",
+   "category": "pickable",
+   "path": "Residential/Office/Supplies/Misc_Notebook_A01"
+  },
+  {
+   "id": "paper-stack",
+   "label": "Paper stack",
+   "category": "pickable",
+   "path": "Residential/Office/Supplies/Sm_Paper_Stack_A01_01"
+  },
+  {
+   "id": "desktop-pc",
+   "label": "Desktop computer",
+   "category": "commercial",
+   "path": "Residential/Office/Sm_Computer_Desktop_Tower_A01_01"
+  },
+  {
+   "id": "road-barrier",
+   "label": "Road works barrier",
+   "category": "outdoor",
+   "path": "Industrial/Warehouse/Barriers/Sm_Barrier_Wall_Plastic_Orange_A03_01"
+  },
+  {
+   "id": "metal-fence",
+   "label": "Metal barrier fence",
+   "category": "outdoor",
+   "path": "Industrial/Warehouse/Barriers/Sm_Barrier_Fence_Metal_A02_01"
+  },
+  {
+   "id": "safety-gate",
+   "label": "Safety gate",
+   "category": "industrial",
+   "path": "Industrial/Warehouse/Barriers/Sm_Barrier_Gate_Safety_A02_01"
+  },
+  {
+   "id": "storage-box",
+   "label": "Storage box",
+   "category": "pickable",
+   "path": "Industrial/Warehouse/Containers/Storage_Box_A01"
+  },
+  {
+   "id": "pan",
+   "label": "Frying pan",
+   "category": "pickable",
+   "path": "Residential/Kitchen/Cooking_Gear/Kitchenware_Pan_A01"
+  },
+  {
+   "id": "cutting-board",
+   "label": "Cutting board",
+   "category": "pickable",
+   "path": "Residential/Kitchen/Cutting_Boards/Kitchenware_CuttingBoard_A01"
+  },
+  {
+   "id": "mug",
+   "label": "Coffee mug",
+   "category": "pickable",
+   "path": "Residential/Kitchen/Dishware/Dishware_Mug_Coffee_A01"
+  },
+  {
+   "id": "plate",
+   "label": "Plate",
+   "category": "pickable",
+   "path": "Residential/Kitchen/Dishware/Dishware_Plastic_BigPlate_A01"
+  },
+  {
+   "id": "bowl",
+   "label": "Bowl",
+   "category": "pickable",
+   "path": "Residential/Kitchen/Dishware/Kitchenware_Bowl_B01"
+  },
+  {
+   "id": "cup-paper",
+   "label": "Paper cup",
+   "category": "pickable",
+   "path": "Residential/Kitchen/Dishware/Dishware_Cup_Paper_A01"
+  },
+  {
+   "id": "book",
+   "label": "Book",
+   "category": "pickable",
+   "path": "Residential/Personal_Items/Book_Open_A01"
+  },
+  {
+   "id": "tote-yellow",
+   "label": "Yellow tote",
+   "category": "pickable",
+   "path": "Industrial/Warehouse/Containers/Sm_Crate_Yellow_A07_01"
+  },
+  {
+   "id": "parcel",
+   "label": "Parcel",
+   "category": "pickable",
+   "path": "Industrial/Warehouse/Containers/Sm_Box_Cardboard_A01_01"
+  }
+ ]
 }
