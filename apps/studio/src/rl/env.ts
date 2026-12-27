@@ -20,6 +20,12 @@ export interface EnvSpec {
   dt: number;
   lidar: { rays: number; range: number; fovDeg: number };
   rewards: { progress: number; success: number; collision: number; step: number; turn: number };
+  /**
+   * Path guidance: a grid planner gives the distance to the goal around obstacles. Progress is
+   * rewarded along that path (no dead ends behind furniture) and the policy sees the direction
+   * of the path, like a robot with a global planner. Default on.
+   */
+  guide?: boolean;
 }
 
 /** Discrete actions as (forward speed fraction, turn rate fraction). Positive turn = left. */
@@ -33,7 +39,7 @@ export const ACTIONS: [number, number][] = [
 export const ACTION_NAMES = ['forward', 'forward-left', 'forward-right', 'turn-left', 'turn-right'];
 
 export function obsSize(spec: EnvSpec): number {
-  return spec.lidar.rays + 5;
+  return spec.lidar.rays + 5 + (spec.guide === false ? 0 : 2);
 }
 
 export function obsSpec(spec: EnvSpec): string[] {
@@ -44,6 +50,7 @@ export function obsSpec(spec: EnvSpec): string[] {
     'cos(bearing to goal)',
     'last forward speed fraction',
     'last turn rate fraction',
+    ...(spec.guide === false ? [] : ['sin(bearing along the planned path)', 'cos(bearing along the planned path)']),
   ];
 }
 
@@ -78,10 +85,120 @@ export class NavEnv {
   prevDist = 0;
   ranges: Float64Array;
   private rand: () => number;
+  // path guidance grid
+  private gRes = 0.1;
+  private gW = 0;
+  private gH = 0;
+  private free: Uint8Array = new Uint8Array(0);
+  private dist: Int32Array = new Int32Array(0);
 
   constructor(readonly spec: EnvSpec, seed = 1) {
     this.rand = mulberry32(seed);
     this.ranges = new Float64Array(spec.lidar.rays);
+    if (spec.guide !== false) this.buildGrid();
+  }
+
+  private buildGrid(): void {
+    const b = this.spec.bounds;
+    const ext = Math.max(b.maxX - b.minX, b.maxZ - b.minZ);
+    this.gRes = Math.max(0.1, Math.ceil((ext / 160) * 100) / 100);
+    this.gW = Math.max(1, Math.ceil((b.maxX - b.minX) / this.gRes));
+    this.gH = Math.max(1, Math.ceil((b.maxZ - b.minZ) / this.gRes));
+    this.free = new Uint8Array(this.gW * this.gH);
+    const r = this.spec.agent.radius * 0.9;
+    for (let j = 0; j < this.gH; j++) {
+      for (let i = 0; i < this.gW; i++) {
+        const [x, z] = this.cellCenter(i, j);
+        this.free[j * this.gW + i] = this.collides(x, z, r) ? 0 : 1;
+      }
+    }
+    this.dist = new Int32Array(this.gW * this.gH);
+  }
+
+  private cellCenter(i: number, j: number): [number, number] {
+    const b = this.spec.bounds;
+    return [b.minX + (i + 0.5) * this.gRes, b.minZ + (j + 0.5) * this.gRes];
+  }
+
+  private cellOf(x: number, z: number): number {
+    const b = this.spec.bounds;
+    const i = Math.min(this.gW - 1, Math.max(0, Math.floor((x - b.minX) / this.gRes)));
+    const j = Math.min(this.gH - 1, Math.max(0, Math.floor((z - b.minZ) / this.gRes)));
+    return j * this.gW + i;
+  }
+
+  /** Breadth-first distance (8-neighbour steps) from the goal over free cells. -1 = unreachable. */
+  private planFromGoal(): void {
+    const W = this.gW;
+    const H = this.gH;
+    const d = this.dist;
+    d.fill(-1);
+    const q = new Int32Array(W * H);
+    let head = 0;
+    let tail = 0;
+    const g = this.cellOf(this.gx, this.gz);
+    d[g] = 0;
+    q[tail++] = g;
+    while (head < tail) {
+      const c = q[head++];
+      const ci = c % W;
+      const cj = (c - ci) / W;
+      for (let dj = -1; dj <= 1; dj++) {
+        for (let di = -1; di <= 1; di++) {
+          if (!di && !dj) continue;
+          const ni = ci + di;
+          const nj = cj + dj;
+          if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+          const n = nj * W + ni;
+          if (d[n] >= 0 || !this.free[n]) continue;
+          // no corner cutting between two blocked cells
+          if (di && dj && (!this.free[cj * W + ni] || !this.free[nj * W + ci])) continue;
+          d[n] = d[c] + 1;
+          q[tail++] = n;
+        }
+      }
+    }
+  }
+
+  /** Distance to the goal along the planned path (falls back to straight-line). */
+  pathDistance(): number {
+    const straight = Math.hypot(this.gx - this.x, this.gz - this.z);
+    if (this.spec.guide === false) return straight;
+    const c = this.cellOf(this.x, this.z);
+    const steps = this.dist[c];
+    if (steps < 0) return straight;
+    return Math.max(steps * this.gRes, straight);
+  }
+
+  /** World point a few cells further along the planned path. */
+  private pathTarget(): [number, number] {
+    const W = this.gW;
+    let c = this.cellOf(this.x, this.z);
+    if (this.dist[c] < 0) return [this.gx, this.gz];
+    for (let k = 0; k < 6 && this.dist[c] > 0; k++) {
+      const ci = c % W;
+      const cj = (c - ci) / W;
+      let best = c;
+      for (let dj = -1; dj <= 1; dj++) {
+        for (let di = -1; di <= 1; di++) {
+          const ni = ci + di;
+          const nj = cj + dj;
+          if (ni < 0 || nj < 0 || ni >= W || nj >= this.gH) continue;
+          const n = nj * W + ni;
+          if (this.dist[n] >= 0 && this.dist[n] < this.dist[best]) best = n;
+        }
+      }
+      if (best === c) break;
+      c = best;
+    }
+    if (this.dist[c] === 0) return [this.gx, this.gz];
+    const ci = c % W;
+    return this.cellCenter(ci, (c - ci) / W);
+  }
+
+  /** True when the goal can be reached from (x, z) on the grid. */
+  private reachable(x: number, z: number): boolean {
+    return this.spec.guide === false || this.dist[this.cellOf(x, z)] >= 0;
   }
 
   reset(): Float64Array {
@@ -119,10 +236,21 @@ export class NavEnv {
       this.gx = s.goal ? s.goal.x : this.x;
       this.gz = s.goal ? s.goal.z : this.z - 2;
     }
+    if (s.guide !== false) {
+      this.planFromGoal();
+      // A random goal must be reachable from the start; try a few others if not.
+      for (let k = 0; k < 30 && goalSet && !this.reachable(this.x, this.z); k++) {
+        const p = this.samplePoint(s.goalRadius + 0.05);
+        if (!p) continue;
+        this.gx = p[0];
+        this.gz = p[1];
+        this.planFromGoal();
+      }
+    }
     this.steps = 0;
     this.lastV = 0;
     this.lastW = 0;
-    this.prevDist = Math.hypot(this.gx - this.x, this.gz - this.z);
+    this.prevDist = this.pathDistance();
     return this.observe();
   }
 
@@ -235,7 +363,7 @@ export class NavEnv {
   observe(): Float64Array {
     const s = this.spec;
     const n = s.lidar.rays;
-    const o = new Float64Array(n + 5);
+    const o = new Float64Array(obsSize(s));
     const fov = (s.lidar.fovDeg * Math.PI) / 180;
     for (let i = 0; i < n; i++) {
       const a = n === 1 ? 0 : -fov / 2 + (fov * i) / (n - 1);
@@ -257,6 +385,14 @@ export class NavEnv {
     o[n + 2] = Math.cos(bearing);
     o[n + 3] = this.lastV;
     o[n + 4] = this.lastW;
+    if (s.guide !== false) {
+      const [tx, tz] = this.pathTarget();
+      const pdx = tx - this.x;
+      const pdz = tz - this.z;
+      const pb = Math.atan2(hz * pdx - hx * pdz, hx * pdx + hz * pdz);
+      o[n + 5] = Math.sin(pb);
+      o[n + 6] = Math.cos(pb);
+    }
     return o;
   }
 
@@ -283,8 +419,9 @@ export class NavEnv {
     this.lastW = wf;
     this.steps++;
     const dist = Math.hypot(this.gx - this.x, this.gz - this.z);
-    let reward = s.rewards.progress * (this.prevDist - dist) + s.rewards.step + s.rewards.turn * Math.abs(wf);
-    this.prevDist = dist;
+    const pathDist = this.pathDistance();
+    let reward = s.rewards.progress * (this.prevDist - pathDist) + s.rewards.step + s.rewards.turn * Math.abs(wf);
+    this.prevDist = pathDist;
     const success = dist < s.goalRadius + s.agent.radius * 0.5;
     if (collision) reward += s.rewards.collision;
     if (success) reward += s.rewards.success;

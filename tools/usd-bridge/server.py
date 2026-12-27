@@ -6,6 +6,10 @@ Runs on http://127.0.0.1:8765 and turns any OpenUSD file into a GLB the browser 
     GET /convert?url=<https url>     -> model/gltf-binary (cached)
     GET /info?url=<https url>        -> JSON: meshes, triangles, physics metadata
     POST /convert  (body = .usd/.usda/.usdc/.usdz bytes, ?name=file.usd) -> GLB
+    POST /nim/v1/chat/completions    -> forwarded to NVIDIA NIM (integrate.api.nvidia.com)
+
+The NIM route exists because NVIDIA's API does not allow calls straight from a web page; the
+hosted studio sends prompts here and this server forwards them with the user's own key.
 
 Only http(s) URLs on the hosts in SAHAIYA_USD_HOSTS are fetched (default: NVIDIA's public
 Omniverse content bucket). It listens on localhost only.
@@ -15,15 +19,22 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
+import urllib.error
+import urllib.request
 import traceback
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from pxr import Usd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import usd2glb
+from pxr import Usd  # noqa: E402
+
+import usd2glb  # noqa: E402
+
+NIM_BASE = "https://integrate.api.nvidia.com"
 
 HOSTS = set(
     os.environ.get("SAHAIYA_USD_HOSTS", "omniverse-content-production.s3-us-west-2.amazonaws.com,omniverse-content-production.s3.us-west-2.amazonaws.com").split(",")
@@ -35,8 +46,10 @@ class Handler(BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.send_header("Access-Control-Expose-Headers", "X-Sahaiya-Info")
+        # Lets the hosted (https) studio reach this localhost server in Chrome/Edge.
+        self.send_header("Access-Control-Allow-Private-Network", "true")
 
     def do_OPTIONS(self):  # noqa: N802
         self.send_response(204)
@@ -78,7 +91,7 @@ class Handler(BaseHTTPRequestHandler):
         route = urllib.parse.urlparse(self.path).path
         try:
             if route == "/health":
-                return self._json(200, {"ok": True, "usd": ".".join(map(str, Usd.GetVersion()))})
+                return self._json(200, {"ok": True, "usd": ".".join(map(str, Usd.GetVersion())), "features": ["convert", "info", "nim"]})
             if route in ("/convert", "/info"):
                 url = self._url_param()
                 if not url:
@@ -90,7 +103,37 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             return self._json(500, {"error": str(exc)})
 
+    def _nim(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0 or length > 2 * 1024 * 1024:
+            return self._json(400, {"error": "empty or too large request"})
+        path = urllib.parse.urlparse(self.path).path[len("/nim"):]
+        if path != "/v1/chat/completions":
+            return self._json(404, {"error": "only /nim/v1/chat/completions is forwarded"})
+        req = urllib.request.Request(
+            NIM_BASE + path,
+            data=self.rfile.read(length),
+            method="POST",
+            headers={"Content-Type": "application/json", "Authorization": self.headers.get("Authorization", "")},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                code, body = r.status, r.read()
+        except urllib.error.HTTPError as e:
+            code, body = e.code, e.read()
+        except Exception as exc:  # network problems
+            return self._json(502, {"error": f"could not reach NVIDIA NIM: {exc}"})
+        self.send_response(code)
+        self._cors()
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return None
+
     def do_POST(self):  # noqa: N802
+        if urllib.parse.urlparse(self.path).path.startswith("/nim/"):
+            return self._nim()
         if urllib.parse.urlparse(self.path).path != "/convert":
             return self._json(404, {"error": "not found"})
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)

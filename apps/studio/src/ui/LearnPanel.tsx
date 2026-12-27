@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStudio } from '../store';
 import { projectToEnvSpec, findAgent, findGoal } from '../rl/spec';
 import type { TrainMessage } from '../rl/worker';
+import { obsSize } from '../rl/env';
 import { Row, Num, Toggle, Section } from './fields';
 import { LearningChart } from './Chart';
 import { download, slug } from '../lib/files';
@@ -29,7 +30,7 @@ export function LearnPanel() {
   let summary = '';
   try {
     const s = projectToEnvSpec(p);
-    summary = `${s.rects.length + s.circles.length} obstacles, ${s.lidar.rays}-ray lidar (${s.lidar.range} m), ${s.lidar.rays + 5} observations, 5 actions.`;
+    summary = `${s.rects.length + s.circles.length} obstacles, ${s.lidar.rays}-ray lidar (${s.lidar.range} m), ${obsSize(s)} observations (lidar, goal, path direction), 5 actions.`;
   } catch (e) {
     specError = (e as Error).message;
   }

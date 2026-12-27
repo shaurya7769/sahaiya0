@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { loadSettings, saveSettings, forgetKeys, type ProviderSettings, type ProviderId } from '../lib/settings';
-import { testProvider } from '../ai/providers';
 import { bridgeHealth } from '../assets/bridge';
 import { useStudio } from '../store';
 import { Row, Select, Toggle } from './fields';
@@ -44,7 +43,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <>
             <Row label="API key">{field('nvidiaKey', 'nvapi-…', true)}</Row>
             <Row label="Model">{field('nvidiaModel')}</Row>
-            <Row label="Base URL" hint="The studio dev server forwards /proxy/nim to integrate.api.nvidia.com because NVIDIA's API does not allow browser calls directly.">{field('nvidiaBaseUrl')}</Row>
+            <Row label="Base URL" hint="Leave empty: NVIDIA's API does not accept calls from web pages, so prompts go through the local helper (or the dev server).">{field('nvidiaBaseUrl', 'automatic (local helper)')}</Row>
+            <p className="hint">NVIDIA NIM needs the local helper running (see below); it forwards your prompt with your key and nothing else.</p>
           </>
         )}
         {s.provider === 'openai' && (
@@ -68,7 +68,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             onClick={async () => {
               setTest('Testing…');
               try {
-                setTest(await testProvider(s));
+                setTest(await (await import('../ai/providers')).testProvider(s));
               } catch (e) {
                 setTest((e as Error).message === 'offline' ? 'Offline templates need no key.' : (e as Error).message);
               }

@@ -2,7 +2,7 @@
 // Claude goes through the official Anthropic SDK; NVIDIA NIM, OpenAI-compatible endpoints and
 // a local Ollama use the OpenAI chat-completions shape over fetch.
 import Anthropic from '@anthropic-ai/sdk';
-import type { ProviderSettings } from '../lib/settings';
+import { nimBaseUrl, type ProviderSettings } from '../lib/settings';
 
 export interface ModelCall {
   system: string;
@@ -87,7 +87,7 @@ export async function callModel(s: ProviderSettings, c: ModelCall): Promise<Mode
       return callClaude(s, c);
     case 'nvidia':
       if (!s.nvidiaKey) throw new Error('Add your NVIDIA API key (build.nvidia.com) in Settings.');
-      return callOpenAiCompatible('NVIDIA NIM', s.nvidiaBaseUrl, s.nvidiaKey, s.nvidiaModel, c, false);
+      return callOpenAiCompatible('NVIDIA NIM', nimBaseUrl(s), s.nvidiaKey, s.nvidiaModel, c, false);
     case 'openai':
       if (!s.openaiKey) throw new Error('Add an API key for your OpenAI-compatible endpoint in Settings.');
       return callOpenAiCompatible('OpenAI-compatible', s.openaiBaseUrl, s.openaiKey, s.openaiModel, c, true);

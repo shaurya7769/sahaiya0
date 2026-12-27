@@ -3,12 +3,12 @@ import { emptyProject, starterProject } from '../lib/defaults';
 import { pickFiles } from '../lib/files';
 import { importFiles } from '../lib/importers';
 import { saveProject, listProjects } from '../lib/storage';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Project } from '../types';
 import { applyImportResult } from './actions';
 import { Text } from './fields';
 
-export function Toolbar({ onSettings }: { onSettings: () => void }) {
+export function Toolbar({ onSettings, onHelp, onPanels }: { onSettings: () => void; onHelp: () => void; onPanels: (w: 'left' | 'right') => void }) {
   const name = useStudio((s) => s.project.name);
   const mode = useStudio((s) => s.mode);
   const gizmo = useStudio((s) => s.gizmo);
@@ -35,6 +35,7 @@ export function Toolbar({ onSettings }: { onSettings: () => void }) {
 
   return (
     <header className="toolbar">
+      <button className="only-narrow" onClick={() => onPanels('left')} title="Build panels">☰</button>
       <div className="brand">
         <span className="logo">S</span>
         <span>SAHAIYA Sim Studio</span>
@@ -61,8 +62,11 @@ export function Toolbar({ onSettings }: { onSettings: () => void }) {
         <button className={mode === 'policy' ? 'on play' : ''} disabled={!hasPolicy} onClick={() => st().setMode('policy')} title="Watch the trained policy drive">▶ Policy</button>
       </div>
       <div className="spacer" />
-      <span className={bridge ? 'pill ok' : 'pill'} title="Local OpenUSD bridge for full NVIDIA USD support">USD bridge {bridge ? 'on' : 'off'}</span>
-      <button onClick={onSettings} title="API keys, models, USD bridge">Settings</button>
+      <span className={bridge ? 'pill ok' : 'pill'} title="Local helper (tools/usd-bridge): full NVIDIA USD assets and NVIDIA NIM prompts. Optional.">Helper {bridge ? 'on' : 'off'}</span>
+      <InstallButton />
+      <button onClick={onHelp} title="How to use, shortcuts, about">?</button>
+      <button onClick={onSettings} title="API keys, models, local helper">Settings</button>
+      <button className="only-narrow" onClick={() => onPanels('right')} title="Inspect, learn, export">⚙</button>
     </header>
   );
 }
@@ -88,5 +92,29 @@ function Recent() {
         <option key={p.id} value={p.id}>{p.name} · {p.updatedAt.slice(0, 16).replace('T', ' ')}</option>
       ))}
     </select>
+  );
+}
+
+interface InstallEvent extends Event {
+  prompt(): Promise<void>;
+}
+
+/** Shown when the browser offers to install the studio as an app (Chrome / Edge on Windows). */
+function InstallButton() {
+  const [ev, setEv] = useState<InstallEvent | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => {
+      e.preventDefault();
+      setEv(e as InstallEvent);
+    };
+    window.addEventListener('beforeinstallprompt', on);
+    window.addEventListener('appinstalled', () => setEv(null));
+    return () => window.removeEventListener('beforeinstallprompt', on);
+  }, []);
+  if (!ev) return null;
+  return (
+    <button title="Install Sim Studio as an app on this PC (works offline)" onClick={() => void ev.prompt().then(() => setEv(null))}>
+      Install app
+    </button>
   );
 }

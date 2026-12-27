@@ -2,7 +2,7 @@
 // same NavEnv the policy was trained on, with the lidar rays drawn in red.
 import * as THREE from 'three';
 import type { Project } from '../types';
-import { NavEnv } from './env';
+import { NavEnv, obsSize } from './env';
 import { Policy } from './ppo';
 import { projectToEnvSpec, findAgent, findGoal } from './spec';
 
@@ -23,7 +23,9 @@ export class PolicyPlayer {
   start(project: Project): void {
     if (!project.policy) throw new Error('Train a policy first (Learn panel), or import a policy JSON.');
     const spec = projectToEnvSpec(project);
-    const n = spec.lidar.rays + 5;
+    // Policies trained before path guidance existed take only the lidar + 5 values.
+    if (project.policy.obsSize === spec.lidar.rays + 5) spec.guide = false;
+    const n = obsSize(spec);
     if (project.policy.obsSize !== n) {
       throw new Error(`This policy expects ${project.policy.obsSize} inputs but the robot's lidar now gives ${n}. Retrain it.`);
     }

@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useStudio } from '../store';
 import { Viewport } from '../engine/viewport';
-import { initRapier } from '../engine/physics';
 import { loadCurrentProject, saveProject } from '../lib/storage';
 import { loadSettings } from '../lib/settings';
 import { bridgeHealth } from '../assets/bridge';
@@ -15,10 +14,13 @@ import { PromptPanel } from './PromptPanel';
 import { Inspector } from './Inspector';
 import { WorldPanel } from './WorldPanel';
 import { LearnPanel } from './LearnPanel';
-import { ExportPanel } from './ExportPanel';
 import { SettingsDialog } from './SettingsDialog';
 import { applyImportResult } from './actions';
+import { Welcome, Help } from './Welcome';
+import { ErrorBoundary } from './ErrorBoundary';
 import { Tabs } from './fields';
+
+const ExportPanel = lazy(() => import('./ExportPanel').then((m) => ({ default: m.ExportPanel })));
 
 type Left = 'prompt' | 'scene' | 'nvidia' | 'library';
 type Right = 'inspect' | 'world' | 'learn' | 'export';
@@ -29,6 +31,13 @@ export function App() {
   const [right, setRight] = useState<Right>('inspect');
   const [settings, setSettings] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [welcome, setWelcome] = useState(() => !localStorage.getItem('sahaiya-studio-welcomed'));
+  const [help, setHelp] = useState(false);
+  const [panels, setPanels] = useState<'none' | 'left' | 'right'>('none');
+  const closeWelcome = () => {
+    localStorage.setItem('sahaiya-studio-welcomed', '1');
+    setWelcome(false);
+  };
   const toasts = useStudio((s) => s.toasts);
   const busy = useStudio((s) => s.busy);
   const mode = useStudio((s) => s.mode);
@@ -40,7 +49,6 @@ export function App() {
     const vp = new Viewport(host.current);
     setViewport(vp);
     (window as unknown as { __studio: unknown }).__studio = { vp, store: useStudio };
-    void initRapier();
     return () => {
       setViewport(null);
       vp.dispose();
@@ -73,6 +81,20 @@ export function App() {
   useEffect(() => {
     if (selectedId) setRight('inspect');
   }, [selectedId]);
+
+  // Unexpected errors become a toast instead of a silent failure.
+  useEffect(() => {
+    const onErr = (e: ErrorEvent | PromiseRejectionEvent) => {
+      const msg = 'reason' in e ? (e.reason as Error)?.message ?? String(e.reason) : e.message;
+      if (msg && !/ResizeObserver/.test(msg)) useStudio.getState().toast('error', msg);
+    };
+    window.addEventListener('error', onErr);
+    window.addEventListener('unhandledrejection', onErr);
+    return () => {
+      window.removeEventListener('error', onErr);
+      window.removeEventListener('unhandledrejection', onErr);
+    };
+  }, []);
 
   // shortcuts
   useEffect(() => {
@@ -113,14 +135,16 @@ export function App() {
   };
 
   return (
-    <div className="app">
-      <Toolbar onSettings={() => setSettings(true)} />
+    <div className={`app panels-${panels}`}>
+      <Toolbar onSettings={() => setSettings(true)} onHelp={() => setHelp(true)} onPanels={(w) => setPanels((p) => (p === w ? 'none' : w))} />
       <aside className="side left">
         <Tabs<Left> value={left} onChange={setLeft} tabs={[{ id: 'prompt', label: 'Prompt' }, { id: 'scene', label: 'Scene' }, { id: 'nvidia', label: 'NVIDIA' }, { id: 'library', label: 'Library' }]} />
-        {left === 'prompt' && <PromptPanel onOpenSettings={() => setSettings(true)} />}
-        {left === 'scene' && <ScenePanel />}
-        {left === 'nvidia' && <NvidiaPanel />}
-        {left === 'library' && <LibraryPanel />}
+        <ErrorBoundary label={left} key={left}>
+          {left === 'prompt' && <PromptPanel onOpenSettings={() => setSettings(true)} />}
+          {left === 'scene' && <ScenePanel />}
+          {left === 'nvidia' && <NvidiaPanel />}
+          {left === 'library' && <LibraryPanel />}
+        </ErrorBoundary>
       </aside>
       <main
         className={drag ? 'stage drag' : 'stage'}
@@ -135,10 +159,12 @@ export function App() {
       </main>
       <aside className="side right">
         <Tabs<Right> value={right} onChange={setRight} tabs={[{ id: 'inspect', label: 'Inspect' }, { id: 'world', label: 'World' }, { id: 'learn', label: 'Learn' }, { id: 'export', label: 'Export' }]} />
-        {right === 'inspect' && <Inspector />}
-        {right === 'world' && <WorldPanel />}
-        {right === 'learn' && <LearnPanel />}
-        {right === 'export' && <ExportPanel />}
+        <ErrorBoundary label={right} key={right}>
+          {right === 'inspect' && <Inspector />}
+          {right === 'world' && <WorldPanel />}
+          {right === 'learn' && <LearnPanel />}
+          {right === 'export' && <Suspense fallback={<p className="empty">Loading exporters…</p>}><ExportPanel /></Suspense>}
+        </ErrorBoundary>
       </aside>
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (
@@ -146,6 +172,8 @@ export function App() {
         ))}
       </div>
       {settings && <SettingsDialog onClose={() => setSettings(false)} />}
+      {help && <Help onClose={() => setHelp(false)} />}
+      {welcome && <Welcome onClose={closeWelcome} onPrompt={() => { setLeft('prompt'); setPanels('left'); }} onNvidia={() => { setLeft('nvidia'); setPanels('left'); }} />}
     </div>
   );
 }

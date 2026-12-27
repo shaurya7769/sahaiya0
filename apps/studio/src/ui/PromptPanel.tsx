@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useStudio } from '../store';
 import type { RobotEntity } from '../types';
 import { loadSettings } from '../lib/settings';
-import { callModel } from '../ai/providers';
 import { sceneSchema, robotSchema, SCENE_SYSTEM, ROBOT_SYSTEM, nvidiaCatalogueText, type SceneSpec, type RobotReply } from '../ai/schema';
 import { sceneFromPrompt, robotFromPrompt } from '../ai/offline';
 import { applyScene, robotSpecFromPatch, robotToPatch } from '../ai/apply';
@@ -26,6 +25,7 @@ function providerLabel(): string {
 async function askScene(prompt: string): Promise<{ spec: SceneSpec; via: string; model?: string; generator: 'prompt-ai' | 'prompt-template' }> {
   const s = loadSettings();
   if (s.provider === 'offline') return { spec: sceneFromPrompt(prompt, Date.now() % 1000), via: 'offline', generator: 'prompt-template' };
+  const { callModel } = await import('../ai/providers');
   const r = await callModel(s, { system: SCENE_SYSTEM.replace('${CATALOGUE}', nvidiaCatalogueText()), user: prompt, schema: sceneSchema });
   return { spec: r.json as SceneSpec, via: r.provider, model: r.model, generator: 'prompt-ai' };
 }
@@ -124,6 +124,7 @@ export function RobotPrompt({ robot }: { robot: RobotEntity }) {
       if (s.provider === 'offline') reply = robotFromPrompt(prompt, robotToPatch(robot.robot));
       else {
         try {
+          const { callModel } = await import('../ai/providers');
           const r = await callModel(s, { system: ROBOT_SYSTEM, user: `Current robot: ${JSON.stringify(robotToPatch(robot.robot))}\n\nChange request: ${prompt}`, schema: robotSchema });
           reply = r.json as RobotReply;
           via = r.provider;

@@ -90,6 +90,23 @@ describe('PPO', () => {
   }, 120_000);
 });
 
+describe('path guidance', () => {
+  it('lets the robot learn the cluttered starter room (goal behind furniture)', () => {
+    const p = starterProject();
+    const spec = projectToEnvSpec(p);
+    const t = new PPOTrainer(spec, { ...p.rl.ppo, iterations: 60 });
+    t.train();
+    expect(evaluate(spec, t.policy(), 50).success).toBeGreaterThan(0.6);
+  }, 300_000);
+
+  it('measures distance around walls, not through them', () => {
+    const wall: EnvSpec = { ...open, randomizeGoal: false, randomizeStart: false, goal: { x: 0, z: -2 }, rects: [{ x: 0, z: 0, hw: 2.2, hd: 0.1, yaw: 0 }] };
+    const env = new NavEnv(wall, 1);
+    env.reset();
+    expect(env.pathDistance()).toBeGreaterThan(Math.hypot(0, 4) + 1);
+  });
+});
+
 describe('project to env spec', () => {
   it('turns the starter room into walls, furniture and a goal', () => {
     const p = starterProject();

@@ -2,20 +2,35 @@
 
 A browser app for building simulation environments and robots, pulling in NVIDIA assets,
 training robots with reinforcement learning, and exporting every part to the formats robotics
-tools use. It runs on any Windows, macOS or Linux PC with a recent Chrome or Edge; nothing to
-install except Node for the dev server.
+tools use. It runs on any Windows, macOS or Linux PC with a recent Chrome or Edge.
+
+**Open it: https://shaurya7769.github.io/sahaiya0/** (Chrome or Edge can install it as an app with the "Install app" button; it then
+works offline). Projects autosave in your browser.
+
+### Local helper (optional)
+
+Full NVIDIA Isaac Sim assets (USD with references, payloads and instancing) and NVIDIA NIM prompts
+need a small helper on your PC, because browsers cannot compose USD and NIM does not accept browser
+calls. Install Python 3.10+, then:
+
+- **Windows:** double-click `tools/usd-bridge/start-bridge.bat`
+- **macOS / Linux:** `tools/usd-bridge/start-bridge.sh`
+
+It sets itself up on first run and listens on 127.0.0.1:8765 only. The toolbar shows "Helper on"
+once the studio finds it. Claude, OpenAI-compatible endpoints and the offline templates need no helper;
+Ollama needs `OLLAMA_ORIGINS=https://shaurya7769.github.io` set before it starts.
+
+### Develop
 
 ```bash
 npm install
 npm run studio:dev          # http://127.0.0.1:5190
+npm run studio:test         # unit tests
+npm run studio:build        # production build in apps/studio/dist
 ```
 
-Optional, for full NVIDIA Isaac Sim assets (USD with references, payloads and instancing):
-
-```bash
-pip install -r tools/usd-bridge/requirements.txt
-python tools/usd-bridge/server.py   # http://127.0.0.1:8765, the studio finds it automatically
-```
+Every push to `main` that touches `apps/studio` publishes the site with
+`.github/workflows/studio-pages.yml` (GitHub Pages, base path set by `STUDIO_BASE`).
 
 ![Sim Studio with a trained policy driving the robot](../../docs/screenshots/studio.png)
 
@@ -29,7 +44,7 @@ python tools/usd-bridge/server.py   # http://127.0.0.1:8765, the studio finds it
 | Import | Library tab or drop on the viewport | GLB, glTF (+bin and textures), OBJ (+MTL), FBX, STL, PLY, Collada, USD/USDA/USDC/USDZ, URDF with its meshes, zips of these, URLs. Media: PNG/JPG/WebP, HDR/EXR (lighting), MP4/WebM (background or screens), audio. Projects, `.sahaiya.zip` bundles, World Packs from `apps/sim`, policy JSON. |
 | Robots | Inspect tab with a robot selected | Differential or static base, 2 or 4 wheels, lidar, camera, IMU, an arm with 1 to 6 links and joint sliders. Edit by prompt too ("warehouse AMR with a 4-link arm"). |
 | Physics | ▶ Simulate | Rapier physics, dynamic objects fall and get pushed, drive the selected robot with W A S D. |
-| Reinforcement learning | Learn tab | PPO in a Web Worker, no GPU: the robot learns to reach the goal from lidar while avoiding obstacles. Live learning curve, greedy evaluation, ▶ Policy shows it driving with its lidar rays. |
+| Reinforcement learning | Learn tab | PPO in a Web Worker, no GPU: the robot learns to reach the goal from lidar while avoiding obstacles, guided by a grid path planner so it learns to go around furniture (96% success in the starter room after 120 iterations). Live learning curve, greedy evaluation, ▶ Policy shows it driving with its lidar rays. |
 | Export | Export tab | See below. "Export every part in every format" writes one zip with all of it. |
 | API keys | Settings | Kept in this browser only (this tab unless you tick Remember). Sent only to the provider you choose, never written into projects or exports. |
 

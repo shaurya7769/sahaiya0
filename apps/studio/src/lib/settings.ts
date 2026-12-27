@@ -10,7 +10,7 @@ export interface ProviderSettings {
   anthropicModel: string;
   nvidiaKey: string;
   nvidiaModel: string;
-  /** Base URL for NVIDIA NIM. The dev server proxies /proxy/nim to integrate.api.nvidia.com. */
+  /** Base URL for NVIDIA NIM. Empty = automatic: the dev server's /proxy/nim, or the local helper's /nim on a hosted site. */
   nvidiaBaseUrl: string;
   openaiKey: string;
   openaiModel: string;
@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS: ProviderSettings = {
   anthropicModel: 'claude-opus-5-5',
   nvidiaKey: '',
   nvidiaModel: 'meta/llama-3.3-70b-instruct',
-  nvidiaBaseUrl: '/proxy/nim/v1',
+  nvidiaBaseUrl: '',
   openaiKey: '',
   openaiModel: 'gpt-4.1-mini',
   openaiBaseUrl: 'https://api.openai.com/v1',
@@ -59,6 +59,13 @@ export function forgetKeys(): ProviderSettings {
   localStorage.removeItem(KEY);
   sessionStorage.removeItem(KEY);
   return { ...DEFAULT_SETTINGS };
+}
+
+/** NVIDIA's API refuses direct browser calls, so requests go through a proxy. */
+export function nimBaseUrl(s: ProviderSettings): string {
+  const custom = s.nvidiaBaseUrl.trim();
+  if (custom && !(custom.startsWith('/proxy/') && !import.meta.env.DEV)) return custom;
+  return import.meta.env.DEV ? '/proxy/nim/v1' : `${s.usdBridgeUrl.replace(/\/$/, '')}/nim/v1`;
 }
 
 export function hasKey(s: ProviderSettings): boolean {

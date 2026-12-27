@@ -67,9 +67,11 @@ npm run sim:replay -- --pack home-cleaning-2bhk --job jobs/completed.json   # he
 
 ## Run Sim Studio
 
+Live: **https://shaurya7769.github.io/sahaiya0/** (installable as an app, works offline). To run it from source:
+
 ```bash
 npm run studio:dev                    # http://127.0.0.1:5190
-python tools/usd-bridge/server.py     # optional: full NVIDIA USD assets (pip install -r tools/usd-bridge/requirements.txt)
+tools/usd-bridge/start-bridge.sh      # optional helper for NVIDIA USD assets and NIM (Windows: start-bridge.bat)
 ```
 
 Describe an environment, pull in NVIDIA robots and props, import your own models and media, build

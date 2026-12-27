@@ -10,7 +10,9 @@ const proxy = {
   },
 };
 
+// STUDIO_BASE sets the public path when hosted under a sub-folder (GitHub Pages: /<repo>/).
 export default defineConfig({
+  base: process.env.STUDIO_BASE ?? '/',
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { exclude: ['tinyusdz', '@dimforge/rapier3d-compat'] },
   server: { proxy },

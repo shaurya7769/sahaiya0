@@ -7,7 +7,7 @@ import { instantiateAsset, boundsOf } from '../assets/loaders';
 import { loadMediaTexture } from '../assets/media';
 import { buildRobotObject } from '../robot/build';
 import { loadSettings } from '../lib/settings';
-import { Physics } from './physics';
+import type { Physics } from './physics';
 import { PolicyPlayer } from '../rl/playback';
 
 const D2R = Math.PI / 180;
@@ -46,7 +46,8 @@ export class Viewport {
   readonly orbit: OrbitControls;
   readonly gizmo: TransformControls;
   readonly content = new THREE.Group();
-  readonly physics = new Physics();
+  /** Rapier is loaded on first Simulate, so the studio opens faster. */
+  physics: Physics | null = null;
   readonly player = new PolicyPlayer();
   private slots = new Map<string, Slot>();
   private pending = new Map<string, Promise<void>>();
@@ -149,7 +150,7 @@ export class Viewport {
     const st = useStudio.getState();
     if (st.mode === 'play') {
       this.driveRobots(dt, st.project.entities);
-      this.physics.step(dt, this.slots);
+      this.physics?.step(dt, this.slots);
     } else if (st.mode === 'policy') {
       this.player.tick(dt, this.slots, this.lidarLines);
     }
@@ -383,24 +384,36 @@ export class Viewport {
   }
 
   frame(id?: string): void {
-    const obj = id ? this.slots.get(id)?.object : this.content;
-    if (!obj) return;
-    const box = new THREE.Box3().setFromObject(obj);
+    const box = new THREE.Box3();
+    if (id) {
+      const obj = this.slots.get(id)?.object;
+      if (!obj) return;
+      box.setFromObject(obj);
+    } else {
+      // Frame the scene's objects, not the lights hanging above it.
+      const lights = new Set(useStudio.getState().project.entities.filter((e) => e.kind === 'light').map((e) => e.id));
+      for (const [eid, slot] of this.slots) if (!lights.has(eid) && slot.object.visible) box.expandByObject(slot.object);
+    }
     if (box.isEmpty()) return;
     const c = box.getCenter(new THREE.Vector3());
     const r = Math.max(box.getSize(new THREE.Vector3()).length(), 1);
     this.orbit.target.copy(c);
-    this.camera.position.copy(c).add(new THREE.Vector3(0.6, 0.55, 0.75).multiplyScalar(r * 1.1));
+    this.camera.position.copy(c).add(new THREE.Vector3(0.5, 0.95, 0.65).multiplyScalar(r * 0.95));
   }
 
   // ---------- play modes ----------
 
   private onModeChange(mode: string, prev: string): void {
     const st = useStudio.getState();
-    if (prev === 'play') this.physics.stop();
+    if (prev === 'play') this.physics?.stop();
     if (prev === 'policy') this.player.stop();
     if (mode === 'play') {
-      this.physics.start(st.project, this.slots).catch((e: Error) => st.toast('error', `Physics: ${e.message}`));
+      import('./physics')
+        .then(async (m) => {
+          this.physics ??= new m.Physics();
+          if (useStudio.getState().mode === 'play') await this.physics.start(useStudio.getState().project, this.slots);
+        })
+        .catch((e: Error) => st.toast('error', `Physics: ${e.message}`));
     } else if (mode === 'policy') {
       try {
         this.player.start(st.project);
@@ -440,7 +453,7 @@ export class Viewport {
     const robots = entities.filter((e) => e.kind === 'robot');
     const target = robots.find((r) => r.id === sel) ?? robots[0];
     if (!target || target.kind !== 'robot') return;
-    this.physics.driveRobot(target.id, fwd * target.robot.maxSpeed, turn * target.robot.maxTurnRate, dt, this.slots);
+    this.physics?.driveRobot(target.id, fwd * target.robot.maxSpeed, turn * target.robot.maxTurnRate, dt, this.slots);
   }
 
   // ---------- capture ----------

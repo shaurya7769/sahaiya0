@@ -12,7 +12,6 @@ import type { AssetFormat, AssetRecord, Vec3 } from '../types';
 import { blobUrl, getBlob } from '../lib/storage';
 import { ext } from '../lib/files';
 import { convertWithBridge, convertBlobWithBridge } from './bridge';
-import { loadUsdWithTinyUsdz } from './tinyusd';
 
 export const ASSET_EXTENSIONS: AssetFormat[] = ['glb', 'gltf', 'obj', 'fbx', 'stl', 'ply', 'dae', 'usdz', 'usd', 'usda', 'usdc', 'urdf'];
 export const isUsd = (f: string) => f === 'usd' || f === 'usda' || f === 'usdc' || f === 'usdz';
@@ -213,6 +212,7 @@ async function loadUsd(rec: AssetRecord, url: string, opts: { bridgeUrl: string;
   // 3. TinyUSDZ (WebAssembly) reads many binary .usd/.usdc files in the browser.
   try {
     const buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
+    const { loadUsdWithTinyUsdz } = await import('./tinyusd');
     const o = await loadUsdWithTinyUsdz(buf, rec.name, rec.origin === 'nvidia' ? 'Z' : undefined);
     if (countMeshes(o) > 0) return o;
     errors.push('TinyUSDZ: the file composes its meshes from other files or instances');
