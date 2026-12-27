@@ -14,3 +14,9 @@ const localities = [
   Locality('Indiranagar', 12.9784, 77.6408),
   Locality('Whitefield', 12.9698, 77.7500),
 ];
+
+/// The demo locality closest to a point, e.g. to show a provider's saved service area by name.
+Locality nearestLocality(num lat, num lng) {
+  double d(Locality l) => (l.lat - lat) * (l.lat - lat) + (l.lng - lng) * (l.lng - lng);
+  return localities.reduce((a, b) => d(a) <= d(b) ? a : b);
+}

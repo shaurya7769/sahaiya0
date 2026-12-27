@@ -47,8 +47,12 @@ export class CatalogService {
       },
     });
     if (!p) throw new NotFoundException('Provider not found');
+    const [rating, completedJobs] = await Promise.all([
+      this.prisma.review.aggregate({ where: { providerId }, _avg: { rating: true }, _count: true }),
+      this.prisma.job.count({ where: { providerId, status: 'COMPLETED' } }),
+    ]);
     // Declared area centre is deliberately not returned: it may be the provider's home.
-    return p;
+    return { ...p, ratingAvg: rating._avg.rating, ratingCount: rating._count, completedJobs };
   }
 
   private async myProfileOrThrow(user: AuthUser) {

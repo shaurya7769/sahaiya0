@@ -24,48 +24,92 @@ class ListingsScreen extends StatelessWidget {
       builder: (context, data, reload) {
         final (me, listings) = data;
         final profile = me['providerProfile'] as Json?;
+        final t = Theme.of(context).textTheme;
+        final scheme = Theme.of(context).colorScheme;
+        final live = listings.where((l) => l.published).length;
         return ListView(
-          padding: const EdgeInsets.only(bottom: 80),
+          padding: pagePadding,
           children: [
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.badge_outlined),
-                title: Text(profile == null ? 'Set up your profile and service area' : 'Profile and service area'),
-                subtitle: Text(
-                  profile == null ? 'Customers can only find you once this is done' : '${profile['bio']}\nRadius ${distance(profile['areaRadiusM'] as int)}',
-                ),
-                isThreeLine: profile != null,
-                trailing: const Icon(Icons.edit_outlined),
-                onTap: () async {
-                  if (await _editProfile(context, profile)) reload();
-                },
+            Panel(
+              key: const Key('edit-profile'),
+              color: profile == null ? scheme.tertiaryContainer : null,
+              onTap: () async {
+                if (await _editProfile(context, profile)) reload();
+              },
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconTile(profile == null ? Icons.rocket_launch_outlined : Icons.badge_outlined, color: profile == null ? const Color(0xFF8A5A12) : null),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(profile == null ? 'Set up your profile' : 'Profile and service area', style: t.titleMedium),
+                        const SizedBox(height: 4),
+                        Text(
+                          profile == null ? 'Customers can only find you once this is done.' : profile['bio'] as String,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.bodyMedium,
+                        ),
+                        if (profile != null) ...[
+                          const SizedBox(height: 8),
+                          Pill(
+                            'Within ${distance(profile['areaRadiusM'] as int)} of ${nearestLocality(profile['areaLat'] as num, profile['areaLng'] as num).name.split(' (').first}',
+                            icon: Icons.place_outlined,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.edit_outlined, color: scheme.onSurfaceVariant),
+                ],
               ),
             ),
             if (profile != null) ...[
-              for (final l in listings)
-                Card(
-                  child: SwitchListTile(
-                    key: Key('publish-${l.id}'),
-                    title: Text(l.title),
-                    subtitle: Text('${l.categoryName ?? ''} · ${money(l.basePriceMinor)}\n${l.published ? 'Visible to customers' : 'Hidden (draft)'}'),
-                    isThreeLine: true,
-                    value: l.published,
-                    onChanged: (v) async {
-                      await context.guard(() => context.api.setPublished(l.id, v));
-                      reload();
-                    },
+              SectionHeader('Services', trailing: Pill('$live live', tone: live == 0 ? Tone.waiting : Tone.good)),
+              if (listings.isEmpty)
+                Text('Add your first service so customers nearby can book you.', style: t.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+              for (final l in listings) ...[
+                Panel(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      IconTile(categoryStyle(l.categoryName).$1, color: categoryStyle(l.categoryName).$2),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.title, style: t.titleMedium),
+                            Text('${l.categoryName ?? ''} · from ${money(l.basePriceMinor)}', style: t.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                            const SizedBox(height: 8),
+                            l.published ? const Pill('Visible to customers', tone: Tone.good) : const Pill('Draft, hidden', tone: Tone.neutral),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        key: Key('publish-${l.id}'),
+                        value: l.published,
+                        onChanged: (v) async {
+                          await context.guard(() => context.api.setPublished(l.id, v));
+                          reload();
+                        },
+                      ),
+                    ],
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: FilledButton.icon(
-                  key: const Key('add-listing'),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add a service'),
-                  onPressed: () async {
-                    if (await _addListing(context)) reload();
-                  },
-                ),
+                const SizedBox(height: 12),
+              ],
+              const SizedBox(height: 4),
+              FilledButton.icon(
+                key: const Key('add-listing'),
+                icon: const Icon(Icons.add),
+                label: const Text('Add a service'),
+                onPressed: () async {
+                  if (await _addListing(context)) reload();
+                },
               ),
             ],
           ],
@@ -76,7 +120,7 @@ class ListingsScreen extends StatelessWidget {
 
   Future<bool> _editProfile(BuildContext context, Json? current) async {
     final bio = TextEditingController(text: current?['bio'] as String?);
-    var where = localities.first;
+    var where = current == null ? localities.first : nearestLocality(current['areaLat'] as num, current['areaLng'] as num);
     var radiusKm = ((current?['areaRadiusM'] as int?) ?? 5000) / 1000;
     final form = GlobalKey<FormState>();
     final ok = await showDialog<bool>(

@@ -29,6 +29,7 @@ class SahaiyaApp extends StatelessWidget {
         title: 'SAHAIYA',
         debugShowCheckedModeBanner: false,
         theme: sahaiyaTheme(),
+        darkTheme: sahaiyaTheme(brightness: Brightness.dark),
         home: ListenableBuilder(listenable: state, builder: (context, _) => state.session == null ? const LoginScreen() : const HomeShell()),
       ),
     );
