@@ -8,7 +8,7 @@ services:
     plan: free # change to "starter" for an always-on server
     region: singapore
     branch: main
-    buildCommand: npm ci && npm run prisma:generate -w apps/api && npm run build -w apps/api
+    buildCommand: npm ci --include=dev && npm run prisma:generate -w apps/api && npm run build -w apps/api
     startCommand: cd apps/api && npx prisma migrate deploy && node dist/main.js
     healthCheckPath: /api/v1/health
     envVars:
