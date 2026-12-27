@@ -35,7 +35,7 @@ export interface PhysicsSpec {
 
 export interface EntitySource {
   prompt?: string;
-  generator?: 'prompt-ai' | 'prompt-template' | 'manual' | 'import' | 'world-pack';
+  generator?: 'prompt-ai' | 'prompt-template' | 'manual' | 'import' | 'world-pack' | 'scenario';
 }
 
 interface EntityBase {
@@ -120,6 +120,10 @@ export interface AssetRecord {
   bytes?: number;
   thumbnail?: string;
   license?: string;
+  /** Original OpenUSD source (NVIDIA SimReady): exports for Isaac Sim reference it directly. */
+  usdUrl?: string;
+  /** How the source USD lines up with the baked mesh (NVIDIA SimReady library assets). */
+  usdFrame?: { up: string; mpu: number; pivot: [number, number, number] };
   /** Size of the bounding box in metres after loading. */
   bounds?: Vec3;
   /** Physics facts read from the USD (via the bridge): rigid bodies, joints, mass. */
@@ -151,6 +155,8 @@ export interface EnvironmentSettings {
   groundSize: number;
   groundColor: string;
   showGrid: boolean;
+  /** View only: draw scenario walls cut down to this height (m) so rooms can be seen from above. 0 or unset = full height. */
+  cutawayWalls?: number;
   gravity: number;
   fogDensity: number;
 }
@@ -232,4 +238,54 @@ export interface Project {
   training: TrainingPoint[];
   policy?: PolicyWeights;
   prompts: PromptRecord[];
+  /** Set when the project was built from a scenario in the catalogue. */
+  scenario?: ScenarioMeta;
+}
+
+export interface TaskPoint {
+  label: string;
+  x: number;
+  z: number;
+  /** Seconds a provider or robot works here (world pack dwell range). */
+  dwellS?: [number, number];
+}
+
+export interface ScenarioMeta {
+  id: string;
+  title: string;
+  purpose: string;
+  /** Points the robot must visit, in scene coordinates (metres, Y-up, X right, Z towards the viewer). */
+  taskPoints: TaskPoint[];
+  /** Where the robot starts / docks. */
+  start: { x: number; z: number };
+  /** Required clearance between the robot and any obstacle, metres. */
+  minClearance: number;
+  /** Design rules followed, with sources. */
+  notes: string[];
+  /** Room or zone outlines for maps and floor plans. */
+  zones: { name: string; x: number; z: number; w: number; d: number }[];
+  /** Class and subclass in the environment catalogue, e.g. Residential / Kitchen. */
+  className?: string;
+  subclass?: string;
+  /** Objects the robot uses, and where it stands to use them (scene coordinates). */
+  functions?: ScenarioFunction[];
+  /** Which instance of the world this is (see scenarios/instances.ts). */
+  instance?: { kind: string; seed: number; people: number; clutter: number };
+  /** Outer extent of the site in scene coordinates; RL episodes stay inside it. */
+  bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
+}
+
+export interface ScenarioFunction {
+  /** Entity name in the scene. */
+  name: string;
+  asset: string;
+  role: string;
+  does: string;
+  /** front: stand in front of it facing it. side: from any free side. reach: pick it up within arm's reach. */
+  use: 'front' | 'side' | 'reach';
+  /** Object centre. */
+  x: number;
+  z: number;
+  /** Where the robot stands (front: one spot, side: one per side) or the object itself (reach). */
+  stands: { x: number; z: number }[];
 }

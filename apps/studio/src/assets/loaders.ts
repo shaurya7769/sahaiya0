@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
@@ -22,7 +23,13 @@ const cache = new Map<string, Promise<THREE.Object3D>>();
 export async function instantiateAsset(rec: AssetRecord, opts: { bridgeUrl: string; bridgeOnline: boolean }): Promise<THREE.Object3D> {
   let p = cache.get(rec.id);
   if (!p) {
-    p = loadAsset(rec, opts).then(prepare);
+    p = loadAsset(rec, opts)
+      .catch((err) => {
+        // A library asset that cannot be fetched (offline, blocked) still shows as its true-size box.
+        if (rec.usdUrl && rec.bounds) return placeholderBox(rec.bounds, rec.name);
+        throw err;
+      })
+      .then(prepare);
     cache.set(rec.id, p);
     p.catch(() => cache.delete(rec.id));
   }
@@ -64,6 +71,15 @@ function prepare(o: THREE.Object3D): THREE.Object3D {
   }
   wrapper.add(o);
   return wrapper;
+}
+
+function placeholderBox(b: Vec3, name: string): THREE.Object3D {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(b[0], b[1], b[2]), new THREE.MeshStandardMaterial({ color: '#9aa4b2', roughness: 0.8, transparent: true, opacity: 0.6 }));
+  m.position.y = b[1] / 2;
+  m.name = `${name} (placeholder)`;
+  const g = new THREE.Group();
+  g.add(m);
+  return g;
 }
 
 export function boundsOf(o: THREE.Object3D): Vec3 {
@@ -110,7 +126,7 @@ async function loadAsset(rec: AssetRecord, opts: { bridgeUrl: string; bridgeOnli
   switch (format) {
     case 'glb':
     case 'gltf': {
-      const g = await new GLTFLoader(manager).loadAsync(url);
+      const g = await new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
       return g.scene;
     }
     case 'obj': {

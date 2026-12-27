@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { replay } from '../src/engine';
 import { GridPlanner } from '../src/planner';
@@ -15,7 +15,7 @@ const completedJob: JobRecord = {
 
 describe('World Pack contract', () => {
   it('accepts every bundled pack', () => {
-    for (const p of ['home-cleaning-2bhk', 'home-cooking-kitchen', 'corridor-delivery']) expect(pack(p).units).toBe('metre');
+    for (const p of ['home-cleaning-2bhk', 'home-cooking-kitchen', 'corridor-delivery', 'warehouse-picking', 'hospital-ward', 'office-delivery']) expect(pack(p).units).toBe('metre');
   });
 
   it('rejects wrong units, missing fields and points off the floor', () => {
@@ -37,11 +37,30 @@ describe('planner', () => {
 });
 
 describe('replay', () => {
+  it('runs every bundled pack end to end with no contacts', { timeout: 120000 }, async () => {
+    const names = readdirSync(new URL('../packs/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
+    expect(names.length).toBeGreaterThanOrEqual(23);
+    const failed: string[] = [];
+    for (const name of names) {
+      let report;
+      try {
+        ({ report } = await replay(pack(name), completedJob));
+      } catch (e) {
+        failed.push(`${name}: ${(e as Error).message}`);
+        continue;
+      }
+      if (report.metrics.contacts) failed.push(`${name}: ${report.metrics.contacts} contacts`);
+      if (!report.passed) failed.push(`${name}: ${JSON.stringify(report.checks.filter((c) => !c.passed))}`);
+    }
+    expect(failed).toEqual([]);
+  });
+
   it('replays a completed job and passes the scenario checks', async () => {
-    const { report, samples, markers } = await replay(pack('home-cleaning-2bhk'), completedJob);
+    const world = pack('home-cleaning-2bhk');
+    const { report, samples, markers } = await replay(world, completedJob);
     expect(report.passed).toBe(true);
     expect(report.metrics.contacts).toBe(0);
-    expect(report.metrics.minClearanceM).toBeGreaterThanOrEqual(0.1);
+    expect(report.metrics.minClearanceM).toBeGreaterThanOrEqual(world.evaluator.minClearanceM);
     expect(report.metrics.taskTimeS).toBeGreaterThan(2160);
     expect(markers.map((m) => m.action)).toEqual(['acceptQuote', 'start', 'submitCompletion', 'confirmCompletion']);
     expect(samples.at(-1)!.phase).toBe('completed');

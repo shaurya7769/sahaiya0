@@ -2,7 +2,7 @@
 // package (Gymnasium env identical to the in-browser NavEnv, NumPy policy runner, PyTorch/ONNX export).
 import type { PolicyWeights, Project, TrainingPoint } from '../types';
 import type { EnvSpec } from '../rl/env';
-import { ACTIONS, ACTION_NAMES } from '../rl/env';
+import { ACTIONS, ACTION_NAMES, GUIDE_LOOKAHEAD, GUIDE_MARGIN, GUIDE_RES, GUIDE_TIGHT, GUIDE_TIGHT_COST } from '../rl/env';
 
 export function trainingCsv(points: TrainingPoint[]): string {
   const cols: (keyof TrainingPoint)[] = ['iteration', 'steps', 'meanReturn', 'successRate', 'collisionRate', 'meanLength', 'policyLoss', 'valueLoss', 'entropy', 'seconds'];
@@ -58,6 +58,13 @@ def mulberry32(seed):
     return rand
 
 
+GUIDE_RES = ${GUIDE_RES}
+GUIDE_MARGIN = ${GUIDE_MARGIN}
+GUIDE_TIGHT = ${GUIDE_TIGHT}
+GUIDE_LOOKAHEAD = ${GUIDE_LOOKAHEAD}
+GUIDE_TIGHT_COST = ${GUIDE_TIGHT_COST}
+
+
 class NavCore:
     """Exact port of apps/studio/src/rl/env.ts."""
 
@@ -74,15 +81,16 @@ class NavCore:
     # ---- path guidance (same grid planner as the browser) ----
     def _build_grid(self):
         b = self.s["bounds"]; ext = max(b["maxX"] - b["minX"], b["maxZ"] - b["minZ"])
-        self.g_res = max(0.1, math.ceil((ext / 160) * 100) / 100)
+        self.g_res = max(GUIDE_RES, math.ceil((ext / 240) * 100) / 100)
         self.g_w = max(1, math.ceil((b["maxX"] - b["minX"]) / self.g_res))
         self.g_h = max(1, math.ceil((b["maxZ"] - b["minZ"]) / self.g_res))
-        r = self.s["agent"]["radius"] * 0.9
+        tight = self.s["agent"]["radius"] + GUIDE_TIGHT
+        safe = self.s["agent"]["radius"] + GUIDE_MARGIN
         self.free = bytearray(self.g_w * self.g_h)
         for j in range(self.g_h):
             for i in range(self.g_w):
                 x, z = self._center(i, j)
-                self.free[j * self.g_w + i] = 0 if self.collides(x, z, r) else 1
+                self.free[j * self.g_w + i] = 0 if self.collides(x, z, tight) else (1 if self.collides(x, z, safe) else 2)
         self.dist = [-1] * (self.g_w * self.g_h)
 
     def _center(self, i, j):
@@ -96,19 +104,30 @@ class NavCore:
         return j * self.g_w + i
 
     def _plan(self):
-        W, H = self.g_w, self.g_h; d = [-1] * (W * H); self.dist = d
-        g = self._cell(self.gx, self.gz); d[g] = 0; q = [g]; head = 0
-        while head < len(q):
-            c = q[head]; head += 1; ci = c % W; cj = c // W
-            for dj in (-1, 0, 1):
-                for di in (-1, 0, 1):
-                    if not di and not dj: continue
-                    ni, nj = ci + di, cj + dj
-                    if ni < 0 or nj < 0 or ni >= W or nj >= H: continue
-                    n = nj * W + ni
-                    if d[n] >= 0 or not self.free[n]: continue
-                    if di and dj and (not self.free[cj * W + ni] or not self.free[nj * W + ci]): continue
-                    d[n] = d[c] + 1; q.append(n)
+        W, H = self.g_w, self.g_h; f = self.free; d = [-1] * (W * H); self.dist = d
+        done = bytearray(W * H); buckets = [[]]
+        g = self._cell(self.gx, self.gz); d[g] = 0; buckets[0].append(g)
+        cost = 0
+        while cost < len(buckets):
+            bucket = buckets[cost]; k = 0
+            while k < len(bucket):
+                c = bucket[k]; k += 1
+                if done[c] or d[c] != cost: continue
+                done[c] = 1; ci = c % W; cj = c // W
+                for dj in (-1, 0, 1):
+                    for di in (-1, 0, 1):
+                        if not di and not dj: continue
+                        ni, nj = ci + di, cj + dj
+                        if ni < 0 or nj < 0 or ni >= W or nj >= H: continue
+                        n = nj * W + ni
+                        if done[n] or not f[n]: continue
+                        if di and dj and (not f[cj * W + ni] or not f[nj * W + ci]): continue
+                        nd = cost + (1 if f[n] == 2 else GUIDE_TIGHT_COST)
+                        if d[n] >= 0 and d[n] <= nd: continue
+                        d[n] = nd
+                        while len(buckets) <= nd: buckets.append([])
+                        buckets[nd].append(n)
+            cost += 1
 
     def path_distance(self):
         straight = math.hypot(self.gx - self.x, self.gz - self.z)
@@ -119,7 +138,8 @@ class NavCore:
     def _path_target(self):
         W = self.g_w; c = self._cell(self.x, self.z)
         if self.dist[c] < 0: return self.gx, self.gz
-        for _ in range(6):
+        lvl = max(1, min(2, self.free[c])); target = -1
+        for _ in range(GUIDE_LOOKAHEAD):
             if self.dist[c] <= 0: break
             ci, cj = c % W, c // W; best = c
             for dj in (-1, 0, 1):
@@ -130,8 +150,18 @@ class NavCore:
                     if self.dist[n] >= 0 and self.dist[n] < self.dist[best]: best = n
             if best == c: break
             c = best
-        if self.dist[c] == 0: return self.gx, self.gz
-        return self._center(c % W, c // W)
+            if target < 0 or self._line_clear(c, lvl): target = c
+            else: break
+        if target < 0 or self.dist[target] == 0: return self.gx, self.gz
+        return self._center(target % W, target // W)
+
+    def _line_clear(self, c, lvl):
+        tx, tz = self._center(c % self.g_w, c // self.g_w)
+        n = math.ceil(math.hypot(tx - self.x, tz - self.z) / (self.g_res * 0.5))
+        for k in range(1, n):
+            t = k / n
+            if self.free[self._cell(self.x + (tx - self.x) * t, self.z + (tz - self.z) * t)] < lvl: return False
+        return True
 
     def _reachable(self, x, z):
         return (not self.guide) or self.dist[self._cell(x, z)] >= 0
@@ -166,7 +196,20 @@ class NavCore:
         if not placed:
             self.x, self.z, self.yaw = a["x"], a["z"], a["yaw"]
         goal_set = False
-        if s["randomizeGoal"] or not s["goal"]:
+        goals = s.get("goals") or []
+
+        def pick():
+            if goals:
+                g = goals[int(self.rand() * len(goals))]
+                return (g["x"], g["z"])
+            return self._sample(s["goalRadius"] + 0.05)
+
+        if (s["randomizeGoal"] or not s["goal"]) and goals:
+            for _ in range(20):
+                p = pick()
+                if p and math.hypot(p[0] - self.x, p[1] - self.z) > max(1.0, a["radius"] * 4):
+                    self.gx, self.gz = p; goal_set = True; break
+        if (s["randomizeGoal"] or not s["goal"]) and not goals:
             for _ in range(300):
                 p = self._sample(s["goalRadius"] + 0.05)
                 if p and math.hypot(p[0] - self.x, p[1] - self.z) > max(1.0, a["radius"] * 4):
@@ -178,7 +221,7 @@ class NavCore:
             self._plan()
             for _ in range(30):
                 if not goal_set or self._reachable(self.x, self.z): break
-                p = self._sample(s["goalRadius"] + 0.05)
+                p = pick()
                 if not p: continue
                 self.gx, self.gz = p; self._plan()
         self.steps = 0; self.last_v = 0.0; self.last_w = 0.0

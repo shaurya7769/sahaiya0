@@ -1,0 +1,141 @@
+{
+ "id": "washroom-indian",
+ "version": "2.0.0",
+ "title": "Indian wet bathroom",
+ "category": "washroom-indian",
+ "source": "SAHAIYA Sim Studio scenario \"Indian wet bathroom clean\", furnished with NVIDIA SimReady assets",
+ "units": "metre",
+ "frame": "ENU",
+ "clock": {
+  "stepHz": 20,
+  "seed": 7
+ },
+ "size": {
+  "w": 2.6,
+  "d": 3.8
+ },
+ "start": {
+  "x": 1.3,
+  "z": 3.25
+ },
+ "site": {
+  "x": 1.3,
+  "z": 3.25
+ },
+ "taskPoints": [
+  {
+   "x": 1.1,
+   "z": 1.7,
+   "label": "Around the WC",
+   "dwellS": [
+    120,
+    240
+   ]
+  },
+  {
+   "x": 1.6,
+   "z": 0.85,
+   "label": "Shower area",
+   "dwellS": [
+    180,
+    300
+   ]
+  },
+  {
+   "x": 1.85,
+   "z": 2.05,
+   "label": "Under the basin",
+   "dwellS": [
+    60,
+    120
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "x": 1.3,
+   "z": 0.1,
+   "w": 2.6,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 1"
+  },
+  {
+   "x": 1.3,
+   "z": 3.7,
+   "w": 2.6,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 2"
+  },
+  {
+   "x": 0.1,
+   "z": 1.9,
+   "w": 0.2,
+   "d": 3.6,
+   "h": 2.7,
+   "label": "Wall 3"
+  },
+  {
+   "x": 2.5,
+   "z": 1.9,
+   "w": 0.2,
+   "d": 3.6,
+   "h": 2.7,
+   "label": "Wall 4"
+  },
+  {
+   "x": 0.525,
+   "z": 2.8,
+   "w": 0.91,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 5"
+  },
+  {
+   "x": 2.1,
+   "z": 2.8,
+   "w": 0.86,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 6"
+  },
+  {
+   "x": 0.45,
+   "z": 0.5,
+   "w": 0.3,
+   "d": 0.3,
+   "h": 0.35,
+   "label": "Bucket"
+  },
+  {
+   "x": 0.573,
+   "z": 1.65,
+   "w": 0.706,
+   "d": 0.405,
+   "h": 1.038,
+   "label": "WC"
+  },
+  {
+   "x": 2.123,
+   "z": 1.85,
+   "w": 0.514,
+   "d": 0.7,
+   "h": 0.584,
+   "label": "Basin"
+  }
+ ],
+ "actors": [
+  {
+   "id": "provider",
+   "role": "robot",
+   "radiusM": 0.259,
+   "speedMps": 0.4
+  }
+ ],
+ "goal": "A compact cleaning robot cleans around the WC and basin and under the shower area of a typical Indian combined bathroom, then returns to its dock in the passage.",
+ "evaluator": {
+  "minClearanceM": 0.04,
+  "maxTaskTimeS": 900
+ }
+}

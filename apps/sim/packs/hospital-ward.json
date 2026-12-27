@@ -1,0 +1,489 @@
+{
+ "id": "hospital-ward",
+ "version": "2.0.0",
+ "title": "Hospital six-bed bay",
+ "category": "hospital-logistics",
+ "source": "SAHAIYA Sim Studio scenario \"Hospital six-bed bay\", furnished with NVIDIA SimReady assets",
+ "units": "metre",
+ "frame": "ENU",
+ "clock": {
+  "stepHz": 20,
+  "seed": 5
+ },
+ "size": {
+  "w": 17.2,
+  "d": 10.8
+ },
+ "start": {
+  "x": 14.3,
+  "z": 9.2
+ },
+ "site": {
+  "x": 14.3,
+  "z": 9.2
+ },
+ "taskPoints": [
+  {
+   "x": 12.1,
+   "z": 1.5,
+   "label": "Drug cabinet",
+   "dwellS": [
+    60,
+    120
+   ]
+  },
+  {
+   "x": 1.95,
+   "z": 3.35,
+   "label": "Bed 1",
+   "dwellS": [
+    30,
+    60
+   ]
+  },
+  {
+   "x": 5.55,
+   "z": 3.35,
+   "label": "Bed 2",
+   "dwellS": [
+    30,
+    60
+   ]
+  },
+  {
+   "x": 9.15,
+   "z": 3.35,
+   "label": "Bed 3",
+   "dwellS": [
+    30,
+    60
+   ]
+  },
+  {
+   "x": 1.95,
+   "z": 4.45,
+   "label": "Bed 4",
+   "dwellS": [
+    30,
+    60
+   ]
+  },
+  {
+   "x": 5.55,
+   "z": 4.45,
+   "label": "Bed 5",
+   "dwellS": [
+    30,
+    60
+   ]
+  },
+  {
+   "x": 9.15,
+   "z": 4.45,
+   "label": "Bed 6",
+   "dwellS": [
+    30,
+    60
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "x": 8.6,
+   "z": 0.1,
+   "w": 17.2,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 1"
+  },
+  {
+   "x": 8.6,
+   "z": 10.7,
+   "w": 17.2,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 2"
+  },
+  {
+   "x": 0.1,
+   "z": 5.4,
+   "w": 0.2,
+   "d": 10.6,
+   "h": 2.7,
+   "label": "Wall 3"
+  },
+  {
+   "x": 17.1,
+   "z": 5.4,
+   "w": 0.2,
+   "d": 10.6,
+   "h": 2.7,
+   "label": "Wall 4"
+  },
+  {
+   "x": 3.4,
+   "z": 7.7,
+   "w": 6.66,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 5"
+  },
+  {
+   "x": 10.7,
+   "z": 7.7,
+   "w": 5.2,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 6"
+  },
+  {
+   "x": 16,
+   "z": 7.7,
+   "w": 2.26,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 7"
+  },
+  {
+   "x": 11.1,
+   "z": 3.9,
+   "w": 0.12,
+   "d": 7.6,
+   "h": 2.7,
+   "label": "Wall 8"
+  },
+  {
+   "x": 1.95,
+   "z": 1.642,
+   "w": 1.007,
+   "d": 2.283,
+   "h": 0.886,
+   "label": "Bed 1"
+  },
+  {
+   "x": 1.1,
+   "z": 0.452,
+   "w": 0.575,
+   "d": 0.463,
+   "h": 0.894,
+   "label": "Bed 1 locker"
+  },
+  {
+   "x": 2.9,
+   "z": 0.85,
+   "w": 0.722,
+   "d": 0.571,
+   "h": 1.799,
+   "label": "Bed 1 IV pole"
+  },
+  {
+   "x": 2.9,
+   "z": 2.05,
+   "w": 0.692,
+   "d": 0.703,
+   "h": 1.056,
+   "label": "Bed 1 visitor chair"
+  },
+  {
+   "x": 1.95,
+   "z": 6.198,
+   "w": 1.007,
+   "d": 2.283,
+   "h": 0.886,
+   "label": "Bed 4"
+  },
+  {
+   "x": 2.8,
+   "z": 7.389,
+   "w": 0.575,
+   "d": 0.463,
+   "h": 0.894,
+   "label": "Bed 4 locker"
+  },
+  {
+   "x": 1,
+   "z": 6.85,
+   "w": 0.722,
+   "d": 0.571,
+   "h": 1.799,
+   "label": "Bed 4 IV pole"
+  },
+  {
+   "x": 1,
+   "z": 5.7,
+   "w": 0.692,
+   "d": 0.703,
+   "h": 1.056,
+   "label": "Bed 4 visitor chair"
+  },
+  {
+   "x": 5.55,
+   "z": 1.642,
+   "w": 1.007,
+   "d": 2.283,
+   "h": 0.886,
+   "label": "Bed 2"
+  },
+  {
+   "x": 4.7,
+   "z": 0.452,
+   "w": 0.575,
+   "d": 0.463,
+   "h": 0.894,
+   "label": "Bed 2 locker"
+  },
+  {
+   "x": 6.5,
+   "z": 0.85,
+   "w": 0.722,
+   "d": 0.571,
+   "h": 1.799,
+   "label": "Bed 2 IV pole"
+  },
+  {
+   "x": 6.5,
+   "z": 2.05,
+   "w": 0.692,
+   "d": 0.703,
+   "h": 1.056,
+   "label": "Bed 2 visitor chair"
+  },
+  {
+   "x": 5.55,
+   "z": 6.198,
+   "w": 1.007,
+   "d": 2.283,
+   "h": 0.886,
+   "label": "Bed 5"
+  },
+  {
+   "x": 6.4,
+   "z": 7.389,
+   "w": 0.575,
+   "d": 0.463,
+   "h": 0.894,
+   "label": "Bed 5 locker"
+  },
+  {
+   "x": 4.6,
+   "z": 6.85,
+   "w": 0.722,
+   "d": 0.571,
+   "h": 1.799,
+   "label": "Bed 5 IV pole"
+  },
+  {
+   "x": 4.6,
+   "z": 5.7,
+   "w": 0.692,
+   "d": 0.703,
+   "h": 1.056,
+   "label": "Bed 5 visitor chair"
+  },
+  {
+   "x": 9.15,
+   "z": 1.642,
+   "w": 1.007,
+   "d": 2.283,
+   "h": 0.886,
+   "label": "Bed 3"
+  },
+  {
+   "x": 8.3,
+   "z": 0.452,
+   "w": 0.575,
+   "d": 0.463,
+   "h": 0.894,
+   "label": "Bed 3 locker"
+  },
+  {
+   "x": 10.1,
+   "z": 0.85,
+   "w": 0.722,
+   "d": 0.571,
+   "h": 1.799,
+   "label": "Bed 3 IV pole"
+  },
+  {
+   "x": 10.1,
+   "z": 2.05,
+   "w": 0.692,
+   "d": 0.703,
+   "h": 1.056,
+   "label": "Bed 3 visitor chair"
+  },
+  {
+   "x": 9.15,
+   "z": 6.198,
+   "w": 1.007,
+   "d": 2.283,
+   "h": 0.886,
+   "label": "Bed 6"
+  },
+  {
+   "x": 10,
+   "z": 7.389,
+   "w": 0.575,
+   "d": 0.463,
+   "h": 0.894,
+   "label": "Bed 6 locker"
+  },
+  {
+   "x": 8.2,
+   "z": 6.85,
+   "w": 0.722,
+   "d": 0.571,
+   "h": 1.799,
+   "label": "Bed 6 IV pole"
+  },
+  {
+   "x": 8.2,
+   "z": 5.7,
+   "w": 0.692,
+   "d": 0.703,
+   "h": 1.056,
+   "label": "Bed 6 visitor chair"
+  },
+  {
+   "x": 1.8,
+   "z": 10.265,
+   "w": 2.825,
+   "d": 0.63,
+   "h": 1.881,
+   "label": "Privacy screen (parked)"
+  },
+  {
+   "x": 7.1,
+   "z": 10.265,
+   "w": 2.825,
+   "d": 0.63,
+   "h": 1.881,
+   "label": "Privacy screen (parked)"
+  },
+  {
+   "x": 12.1,
+   "z": 0.58,
+   "w": 0.75,
+   "d": 0.72,
+   "h": 1.001,
+   "label": "Drug cabinet (pharmacy point)"
+  },
+  {
+   "x": 13.05,
+   "z": 0.58,
+   "w": 0.75,
+   "d": 0.72,
+   "h": 1.001,
+   "label": "Drug cabinet"
+  },
+  {
+   "x": 14,
+   "z": 0.58,
+   "w": 0.75,
+   "d": 0.72,
+   "h": 1.001,
+   "label": "Drug cabinet"
+  },
+  {
+   "x": 16.579,
+   "z": 2.7,
+   "w": 0.802,
+   "d": 1.802,
+   "h": 0.759,
+   "label": "Nurse desk"
+  },
+  {
+   "x": 16.579,
+   "z": 4.55,
+   "w": 0.802,
+   "d": 1.802,
+   "h": 0.759,
+   "label": "Nurse desk"
+  },
+  {
+   "x": 15.7,
+   "z": 2.7,
+   "w": 0.706,
+   "d": 0.622,
+   "h": 1.091,
+   "label": "Nurse chair"
+  },
+  {
+   "x": 15.7,
+   "z": 4.55,
+   "w": 0.706,
+   "d": 0.622,
+   "h": 1.091,
+   "label": "Nurse chair"
+  },
+  {
+   "x": 11.9,
+   "z": 4.4,
+   "w": 0.753,
+   "d": 0.906,
+   "h": 1.457,
+   "label": "Medical utility cart"
+  },
+  {
+   "x": 11.8,
+   "z": 5.7,
+   "w": 0.741,
+   "d": 0.618,
+   "h": 1.082,
+   "label": "Computer cart"
+  },
+  {
+   "x": 16.4,
+   "z": 6.9,
+   "w": 0.665,
+   "d": 0.697,
+   "h": 1.134,
+   "label": "Cleaning trolley"
+  },
+  {
+   "x": 15.3,
+   "z": 7,
+   "w": 0.965,
+   "d": 0.903,
+   "h": 1.066,
+   "label": "Waste trolley"
+  },
+  {
+   "x": 4.4,
+   "z": 10.112,
+   "w": 0.786,
+   "d": 0.936,
+   "h": 1.198,
+   "label": "Parked wheelchair"
+  },
+  {
+   "x": 9.7,
+   "z": 10.339,
+   "w": 1.058,
+   "d": 0.483,
+   "h": 0.993,
+   "label": "Meal trolley"
+  },
+  {
+   "x": 16.3,
+   "z": 10.266,
+   "w": 0.755,
+   "d": 0.627,
+   "h": 1.812,
+   "label": "Crash cart"
+  }
+ ],
+ "actors": [
+  {
+   "id": "provider",
+   "role": "robot",
+   "radiusM": 0.424,
+   "speedMps": 0.8
+  }
+ ],
+ "goal": "A medicine runner collects from the nurse station drug cabinet and delivers to each of six beds, past screens, IV poles and visitors.",
+ "evaluator": {
+  "minClearanceM": 0.15,
+  "maxTaskTimeS": 600
+ }
+}

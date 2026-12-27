@@ -1,6 +1,35 @@
 import { useStudio } from '../store';
 import { Row, Num, Color, Select, Toggle, Slider, Section } from './fields';
-import type { EnvironmentSettings } from '../types';
+import { useEffect, useMemo, useRef } from 'react';
+import type { EnvironmentSettings, Project } from '../types';
+import { checkScenario } from '../scenarios/checks';
+import { drawMap } from '../export/navmap';
+import { LIBRARY_LICENSE } from '../scenarios/plan';
+
+function ScenarioSection({ p }: { p: Project }) {
+  const sc = p.scenario!;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  // Recompute when anything that moves or resizes changes.
+  const key = JSON.stringify(p.entities.map((e) => [e.transform.position, e.transform.rotation, e.transform.scale, e.kind === 'primitive' ? e.size : 0]));
+  const checks = useMemo(() => checkScenario(p), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (canvas.current) drawMap(canvas.current, p); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bad = checks.filter((c) => !c.ok).length;
+  return (
+    <Section title={`Scenario: ${sc.title}`}>
+      <p className="hint">{sc.purpose}</p>
+      <canvas ref={canvas} className="map-preview" title="Occupancy map as the robot's lidar sees it (green: first task, orange: tasks, blue: dock)" />
+      <h4 className={bad ? 'checks-bad' : 'checks-ok'}>{bad ? `${bad} design check${bad > 1 ? 's' : ''} failing` : 'All design checks pass'}</h4>
+      <ul className="checks">
+        {checks.map((c) => <li key={c.name} className={c.ok ? 'ok' : 'bad'}><b>{c.ok ? '✓' : '✗'} {c.name}</b> {c.detail}</li>)}
+      </ul>
+      <details>
+        <summary>Design notes and standards</summary>
+        <ul className="notes">{sc.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+      </details>
+      <p className="hint">Furniture: NVIDIA SimReady assets, {LIBRARY_LICENSE}. Move anything and the checks rerun.</p>
+    </Section>
+  );
+}
 
 export function WorldPanel() {
   const env = useStudio((s) => s.project.environment);
@@ -8,8 +37,10 @@ export function WorldPanel() {
   const set = (p: Partial<EnvironmentSettings>) => useStudio.getState().setEnvironment(p);
   const hdris = media.filter((m) => m.type === 'hdri');
   const backs = media.filter((m) => m.type === 'image' || m.type === 'video' || m.type === 'hdri');
+  const project = useStudio((s) => s.project);
   return (
     <div className="panel-body">
+      {project.scenario && <ScenarioSection p={project} />}
       <Section title="Environment">
         <Row label="Lighting (HDRI)">
           <Select value={env.environmentId ?? ''} options={[{ value: '', label: 'None (lights only)' }, ...hdris.map((m) => ({ value: m.id, label: m.name }))]} onChange={(v) => set({ environmentId: v || undefined })} />
@@ -29,6 +60,7 @@ export function WorldPanel() {
         <Row label="Ground size (m)"><Num value={env.groundSize} min={2} max={400} step={1} onChange={(v) => set({ groundSize: v })} /></Row>
         <Row label="Ground colour"><Color value={env.groundColor} onChange={(v) => set({ groundColor: v })} /></Row>
         <Row label="Grid"><Toggle value={env.showGrid} onChange={(v) => set({ showGrid: v })} /></Row>
+        <Row label="Cutaway walls"><Toggle value={(env.cutawayWalls ?? 0) > 0} onChange={(v) => set({ cutawayWalls: v ? 1.2 : 0 })} /></Row>
         <Row label="Gravity (m/s²)"><Num value={env.gravity} step={0.1} onChange={(v) => set({ gravity: v })} /></Row>
       </Section>
     </div>

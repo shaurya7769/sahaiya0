@@ -1,0 +1,279 @@
+{
+ "id": "assembly-cell",
+ "version": "2.0.0",
+ "title": "Assembly line and robot cell",
+ "category": "assembly-cell",
+ "source": "SAHAIYA Sim Studio scenario \"Assembly line-side delivery\", furnished with NVIDIA SimReady assets",
+ "units": "metre",
+ "frame": "ENU",
+ "clock": {
+  "stepHz": 20,
+  "seed": 7
+ },
+ "size": {
+  "w": 16.4,
+  "d": 12.4
+ },
+ "start": {
+  "x": 15.1,
+  "z": 11.3
+ },
+ "site": {
+  "x": 15.1,
+  "z": 11.3
+ },
+ "taskPoints": [
+  {
+   "x": 12.7,
+   "z": 7.7,
+   "label": "Receiving",
+   "dwellS": [
+    60,
+    120
+   ]
+  },
+  {
+   "x": 1.7,
+   "z": 1.8,
+   "label": "Station 1",
+   "dwellS": [
+    30,
+    60
+   ]
+  },
+  {
+   "x": 6.5,
+   "z": 1.8,
+   "label": "Station 4",
+   "dwellS": [
+    30,
+    60
+   ]
+  },
+  {
+   "x": 9.7,
+   "z": 2.4,
+   "label": "Supermarket",
+   "dwellS": [
+    60,
+    120
+   ]
+  },
+  {
+   "x": 13.5,
+   "z": 6,
+   "label": "Conveyor infeed",
+   "dwellS": [
+    30,
+    60
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "x": 8.2,
+   "z": 0.1,
+   "w": 16.4,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 1"
+  },
+  {
+   "x": 8.2,
+   "z": 12.3,
+   "w": 16.4,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 2"
+  },
+  {
+   "x": 0.1,
+   "z": 6.2,
+   "w": 0.2,
+   "d": 12.2,
+   "h": 2.7,
+   "label": "Wall 3"
+  },
+  {
+   "x": 16.3,
+   "z": 3.4,
+   "w": 0.2,
+   "d": 6.6,
+   "h": 2.7,
+   "label": "Wall 4"
+  },
+  {
+   "x": 16.3,
+   "z": 10.5,
+   "w": 0.2,
+   "d": 3.6,
+   "h": 2.7,
+   "label": "Wall 5"
+  },
+  {
+   "x": 1.7,
+   "z": 0.542,
+   "w": 1.22,
+   "d": 0.643,
+   "h": 1.56,
+   "label": "Assembly station 1"
+  },
+  {
+   "x": 3.3,
+   "z": 0.542,
+   "w": 1.22,
+   "d": 0.643,
+   "h": 1.56,
+   "label": "Assembly station 2"
+  },
+  {
+   "x": 4.9,
+   "z": 0.542,
+   "w": 1.22,
+   "d": 0.643,
+   "h": 1.56,
+   "label": "Assembly station 3"
+  },
+  {
+   "x": 6.5,
+   "z": 0.542,
+   "w": 1.22,
+   "d": 0.643,
+   "h": 1.56,
+   "label": "Assembly station 4"
+  },
+  {
+   "x": 8.5,
+   "z": 0.677,
+   "w": 1.061,
+   "d": 0.914,
+   "h": 1.52,
+   "label": "Parts bin cart"
+  },
+  {
+   "x": 9.7,
+   "z": 0.677,
+   "w": 1.061,
+   "d": 0.914,
+   "h": 1.52,
+   "label": "Parts bin cart"
+  },
+  {
+   "x": 10.9,
+   "z": 0.52,
+   "w": 0.706,
+   "d": 0.599,
+   "h": 1.205,
+   "label": "Tier cart"
+  },
+  {
+   "x": 13.5,
+   "z": 3.7,
+   "w": 2,
+   "d": 1.151,
+   "h": 1.166,
+   "label": "Conveyor"
+  },
+  {
+   "x": 6.1,
+   "z": 5.7,
+   "w": 1.8,
+   "d": 0.699,
+   "h": 0.85,
+   "label": "Kitting table"
+  },
+  {
+   "x": 9.9,
+   "z": 5.7,
+   "w": 1.306,
+   "d": 0.741,
+   "h": 1.134,
+   "label": "Lift table"
+  },
+  {
+   "x": 8.1,
+   "z": 8.5,
+   "w": 6.106,
+   "d": 0.487,
+   "h": 1.662,
+   "label": "Cell safety fence"
+  },
+  {
+   "x": 5.1,
+   "z": 10.58,
+   "w": 0.06,
+   "d": 3.24,
+   "h": 1.6,
+   "label": "Cell side fence"
+  },
+  {
+   "x": 11.1,
+   "z": 10.58,
+   "w": 0.06,
+   "d": 3.24,
+   "h": 1.6,
+   "label": "Cell side fence"
+  },
+  {
+   "x": 8.1,
+   "z": 10.3,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 1.2,
+   "label": "Robot arm base"
+  },
+  {
+   "x": 6.5,
+   "z": 10.7,
+   "w": 1,
+   "d": 0.8,
+   "h": 0.9,
+   "label": "Weld fixture"
+  },
+  {
+   "x": 14.3,
+   "z": 7.7,
+   "w": 1.204,
+   "d": 0.8,
+   "h": 0.209,
+   "label": "Receiving pallet"
+  },
+  {
+   "x": 13.95,
+   "z": 7.7,
+   "w": 0.402,
+   "d": 0.601,
+   "h": 0.17,
+   "label": "Yellow tote"
+  },
+  {
+   "x": 14.65,
+   "z": 7.7,
+   "w": 0.402,
+   "d": 0.601,
+   "h": 0.17,
+   "label": "Yellow tote"
+  },
+  {
+   "x": 15.953,
+   "z": 5.1,
+   "w": 0.454,
+   "d": 0.448,
+   "h": 1.206,
+   "label": "Extinguisher"
+  }
+ ],
+ "actors": [
+  {
+   "id": "provider",
+   "role": "robot",
+   "radiusM": 0.57,
+   "speedMps": 1.2
+  }
+ ],
+ "goal": "An AMR carries totes from receiving to four assembly stations and the parts supermarket, feeds the conveyor and returns empties, staying in the marked vehicle aisle and out of the guarded robot cell.",
+ "evaluator": {
+  "minClearanceM": 0.1,
+  "maxTaskTimeS": 600
+ }
+}
