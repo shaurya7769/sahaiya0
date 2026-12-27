@@ -6,7 +6,7 @@ import { saveProject } from '../lib/storage';
 import { useState } from 'react';
 import { CLASSES, SCENARIOS, buildScenario, matchRequirement, type EnvClass } from '../scenarios/catalog';
 import { INSTANCES, type InstanceKind } from '../scenarios/instances';
-import { PROBLEMS } from '../scenarios/problems';
+import { PROBLEMS, PRECEDENTS } from '../scenarios/problems';
 import { getViewport } from './viewportRef';
 
 /** Open a catalogue scenario (or the starter room) as the current project. */
@@ -97,7 +97,8 @@ export function Welcome({ onClose, onPrompt, onNvidia, onTrain }: { onClose: () 
                           <b>{e.title}</b>
                           <span>{e.summary}</span>
                           <span className="robot-tag">{e.robot}</span>
-                          {(PROBLEMS[e.id]?.length ?? 0) > 0 && <span className="prob-tag">⚠ {PROBLEMS[e.id].map((d) => d.label).join(' · ')}</span>}
+                          {PRECEDENTS[e.id] && <span className="real-tag">Based on: {PRECEDENTS[e.id].where}, {PRECEDENTS[e.id].year}</span>}
+                          {(PROBLEMS[e.id]?.length ?? 0) > 0 && <span className="prob-tag">⚠ {PROBLEMS[e.id].map((d) => (d.real ? `★ ${d.label}` : d.label)).join(' · ')}</span>}
                         </button>
                       ))}
                     </div>

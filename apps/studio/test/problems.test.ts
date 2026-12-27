@@ -51,3 +51,15 @@ describe('real-life problems', { timeout: 300000 }, () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('real-world grounding', () => {
+  it('every world names the real deployment it mirrors, with a source', async () => {
+    const { PRECEDENTS } = await import('../src/scenarios/problems');
+    const { SCENARIOS } = await import('../src/scenarios/catalog');
+    for (const s of SCENARIOS) {
+      const c = PRECEDENTS[s.id];
+      expect(c, s.id).toBeTruthy();
+      expect(c.source.startsWith('https://'), s.id).toBe(true);
+    }
+  });
+});

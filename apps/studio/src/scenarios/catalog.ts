@@ -6,7 +6,7 @@
 import type { Project } from '../types';
 import { Plan } from './plan';
 import { buildInstance, type InstanceKind } from './instances';
-import { PROBLEMS, drawProblem, placeProblem, type PlacedProblem } from './problems';
+import { PROBLEMS, PRECEDENTS, drawProblem, placeProblem, type PlacedProblem } from './problems';
 import { canteen, classroom, computerLab, libraryStacks, restroomBlock } from './worlds/campus';
 import { assemblyCell, convenienceStore, maintenanceWorkshop, operatingTheatre } from './worlds/work';
 import { carPark, footpathDelivery, zebraCrossing } from './worlds/outdoor';
@@ -457,7 +457,12 @@ export function buildScenario(id: string, instance: InstanceKind = 'standard', s
     if (pp) drawProblem(plan, pp);
     return plan;
   }, instance, seed);
+  const pre = PRECEDENTS[id];
+  if (pre && p.scenario) {
+    p.scenario.notes = [`Real deployment this world mirrors: ${pre.what} (${pre.where}, ${pre.year}; ${pre.source})`, ...p.scenario.notes];
+  }
   if (pp && p.scenario) {
+    if (pp.def.real) p.scenario.notes = [`Recreates a real incident: ${pp.def.real.what} (${pp.def.real.where}, ${pp.def.real.year}; ${pp.def.real.source})`, ...p.scenario.notes];
     p.name = `${p.name}: ${pp.def.label}`;
     p.scenario.problem = { id: pp.def.id, kind: pp.def.kind, label: pp.def.label, about: pp.def.about };
     p.scenario.notes = [`Problem: ${pp.def.label}. ${pp.def.about} It was placed at the first spot near "${pp.def.near}" where every design check still passes.`, ...p.scenario.notes];
