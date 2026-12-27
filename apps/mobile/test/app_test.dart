@@ -84,6 +84,26 @@ void main() {
     expect(s.last('GET /categories')!.headers['authorization'], 'Bearer tok');
   });
 
+  testWidgets('home fits a small 320dp phone without overflow', (tester) async {
+    final s = FakeServer()
+      ..on(
+        'GET /categories',
+        (_) => [
+          for (final (slug, name) in [('bike-taxi', 'Bike taxi'), ('phone-help', 'Phone and tech help'), ('ui-ux-design', 'UI/UX design')])
+            {'id': slug, 'slug': slug, 'name': name},
+        ],
+      )
+      ..on('GET /discovery', (_) => [])
+      ..on('GET /me/jobs', (_) => []);
+    tester.view.physicalSize = const Size(640, 1280);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(SahaiyaApp(state: await _state(s, roles: ['CUSTOMER'])));
+    await tester.pumpAndSettle();
+    expect(find.text('Phone and tech help'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('validates the registration password before calling the server', (tester) async {
     final s = FakeServer();
     tester.view.physicalSize = const Size(1080, 2400);

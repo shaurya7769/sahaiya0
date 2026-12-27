@@ -40,8 +40,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     } catch (_) {
       // The upcoming-job banner is optional.
     }
-    final active = jobs.where((j) => j.isActive).toList()
-      ..sort((a, b) => (a.scheduledFor ?? DateTime(2100)).compareTo(b.scheduledFor ?? DateTime(2100)));
+    final active = jobs.where((j) => j.isActive).toList()..sort((a, b) => (a.scheduledFor ?? DateTime(2100)).compareTo(b.scheduledFor ?? DateTime(2100)));
     try {
       final c = await api.categories();
       if (!mounted) return;
@@ -170,25 +169,31 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
               child: Center(child: CircularProgressIndicator()),
             )
           else
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.98,
-              children: [
-                for (final c in _categories!)
-                  _CategoryTile(
-                    key: Key('category-${c.slug}'),
-                    category: c,
-                    selected: c.id == _category?.id,
-                    onTap: () {
-                      _category = c;
-                      _search();
-                    },
-                  ),
-              ],
+            LayoutBuilder(
+              // Two columns on narrow phones (e.g. a 320dp emulator), three otherwise; fixed tile
+              // height so two-line labels always fit.
+              builder: (context, box) => GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: box.maxWidth < 340 ? 2 : 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  mainAxisExtent: 112,
+                ),
+                children: [
+                  for (final c in _categories!)
+                    _CategoryTile(
+                      key: Key('category-${c.slug}'),
+                      category: c,
+                      selected: c.id == _category?.id,
+                      onTap: () {
+                        _category = c;
+                        _search();
+                      },
+                    ),
+                ],
+              ),
             ),
           if (_category != null) ...[
             SectionHeader('${_category!.name} near ${_where.name.split(' (').first}'),
