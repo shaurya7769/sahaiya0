@@ -10,3 +10,6 @@ apps/mobile/.dart_tool/
 __pycache__/
 .venv/
 apps/studio/public/simready/
+
+# Web build unpacked for local serving (WEB_DIR)
+apps/api/web/
