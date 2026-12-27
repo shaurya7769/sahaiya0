@@ -146,13 +146,17 @@ export function scenarioGoals(p: Project, rects: Rect[], circles: Circle[], radi
   const r = radius + 0.05;
   const b = s.bounds;
   const snap = (x0: number, z0: number, max: number) => {
+    // prefer a spot the robot can actually drive to; fall back to any free spot
+    return snapTo(x0, z0, max, true) ?? snapTo(x0, z0, max, false);
+  };
+  const snapTo = (x0: number, z0: number, max: number, mustReach: boolean) => {
     for (let d = 0; d <= max + 1e-9; d += 0.05) {
       const n = d === 0 ? 1 : Math.max(8, Math.round((2 * Math.PI * d) / 0.05));
       for (let k = 0; k < n; k++) {
         const a = (k / n) * 2 * Math.PI;
         const x = x0 + d * Math.cos(a), z = z0 + d * Math.sin(a);
         const out = b && (x - r < b.minX || x + r > b.maxX || z - r < b.minZ || z + r > b.maxZ);
-        if (!out && !hits(x, z, r, rects, circles)) return { x: +x.toFixed(3), z: +z.toFixed(3) };
+        if (!out && !hits(x, z, r, rects, circles) && (!mustReach || !reachable || reachable(x, z))) return { x: +x.toFixed(3), z: +z.toFixed(3) };
       }
     }
     return null;

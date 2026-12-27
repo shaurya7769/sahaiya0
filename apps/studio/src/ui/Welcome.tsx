@@ -6,12 +6,13 @@ import { saveProject } from '../lib/storage';
 import { useState } from 'react';
 import { CLASSES, SCENARIOS, buildScenario, matchRequirement, type EnvClass } from '../scenarios/catalog';
 import { INSTANCES, type InstanceKind } from '../scenarios/instances';
+import { PROBLEMS } from '../scenarios/problems';
 import { getViewport } from './viewportRef';
 
 /** Open a catalogue scenario (or the starter room) as the current project. */
-export function openScenario(id: string, instance: InstanceKind = 'standard', seed = 1): void {
+export function openScenario(id: string, instance: InstanceKind = 'standard', seed = 1, problem?: string): void {
   const st = useStudio.getState();
-  const p = id === 'starter' ? starterProject() : buildScenario(id, instance, seed);
+  const p = id === 'starter' ? starterProject() : buildScenario(id, instance, seed, problem);
   st.setProject(p);
   void saveProject(p);
   setTimeout(() => getViewport()?.frame(), 400);
@@ -34,9 +35,11 @@ export function Welcome({ onClose, onPrompt, onNvidia, onTrain }: { onClose: () 
   const [instance, setInstance] = useState<InstanceKind>('standard');
   const [seed, setSeed] = useState(1);
   const [need, setNeed] = useState('');
+  const [withProblem, setWithProblem] = useState(false);
   const matches = need.trim().length > 2 ? matchRequirement(need).slice(0, 3) : [];
   const open = (id: string, train = false) => {
-    openScenario(id, instance, seed);
+    const probs = PROBLEMS[id] ?? [];
+    openScenario(id, instance, seed, withProblem && probs.length ? probs[(seed - 1) % probs.length].id : undefined);
     onClose();
     if (train) onTrain?.();
   };
@@ -45,7 +48,7 @@ export function Welcome({ onClose, onPrompt, onNvidia, onTrain }: { onClose: () 
     <div className="modal-back" onClick={onClose}>
       <div className="modal welcome" role="dialog" aria-label="Welcome" onClick={(e) => e.stopPropagation()}>
         <h2>SAHAIYA Sim Studio</h2>
-        <p className="lead">Real-life robot worlds in your browser: {SCENARIOS.length} environments in {CLASSES.length} classes, laid out to real building standards with NVIDIA SimReady assets. Pick one or describe a requirement, choose an instance, and train a robot for it with reinforcement learning. Export to Isaac Sim, ROS 2, Gazebo or MuJoCo.</p>
+        <p className="lead">Real-life robot worlds in your browser: {SCENARIOS.length} environments in {CLASSES.length} classes, laid out to real building standards with NVIDIA SimReady assets. Pick one or describe a requirement, choose an instance, add a real-life problem (spills, blockages, dropped items, hazards), and train a robot for it with reinforcement learning. Export to Isaac Sim, ROS 2, Gazebo or MuJoCo.</p>
         <h3>Start from a requirement</h3>
         <div className="req-row">
           <input aria-label="Requirement" placeholder="e.g. a robot that clears tables in our college canteen" value={need} onChange={(e) => setNeed(e.target.value)}
@@ -76,7 +79,8 @@ export function Welcome({ onClose, onPrompt, onNvidia, onTrain }: { onClose: () 
           {INSTANCES.map((i) => (
             <button key={i.id} title={i.about} className={instance === i.id ? 'chip on' : 'chip'} onClick={() => setInstance(i.id)}>{i.label}</button>
           ))}
-          {instance !== 'standard' && <button className="chip" title="A different arrangement of people and clutter" onClick={() => setSeed((n) => n + 1)}>Shuffle #{seed}</button>}
+          <button className={withProblem ? 'chip on warn' : 'chip'} title="Add one of the world's real-life problems: a spill, a blockage, a dropped item or a hazard" onClick={() => setWithProblem((v) => !v)}>⚠ With a problem</button>
+          {(instance !== 'standard' || withProblem) && <button className="chip" title="A different arrangement, or the next problem" onClick={() => setSeed((n) => n + 1)}>Shuffle #{seed}</button>}
         </div>
         <div className="class-list">
           {shown.map((c) => {
@@ -93,6 +97,7 @@ export function Welcome({ onClose, onPrompt, onNvidia, onTrain }: { onClose: () 
                           <b>{e.title}</b>
                           <span>{e.summary}</span>
                           <span className="robot-tag">{e.robot}</span>
+                          {(PROBLEMS[e.id]?.length ?? 0) > 0 && <span className="prob-tag">⚠ {PROBLEMS[e.id].map((d) => d.label).join(' · ')}</span>}
                         </button>
                       ))}
                     </div>

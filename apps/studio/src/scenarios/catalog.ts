@@ -6,6 +6,7 @@
 import type { Project } from '../types';
 import { Plan } from './plan';
 import { buildInstance, type InstanceKind } from './instances';
+import { PROBLEMS, drawProblem, placeProblem, type PlacedProblem } from './problems';
 import { canteen, classroom, computerLab, libraryStacks, restroomBlock } from './worlds/campus';
 import { assemblyCell, convenienceStore, maintenanceWorkshop, operatingTheatre } from './worlds/work';
 import { carPark, footpathDelivery, zebraCrossing } from './worlds/outdoor';
@@ -424,15 +425,44 @@ export const SCENARIOS: ScenarioInfo[] = [
   { id: 'maintenance-workshop', cls: 'Industrial', sub: 'Maintenance', title: 'Maintenance workshop', summary: 'Benches, tool cabinets, lift table, eyewash, spill kit.', robot: 'Tool runner robot', build: maintenanceWorkshop },
 ];
 
-export function buildScenario(id: string, instance: InstanceKind = 'standard', seed = 1): Project {
+const placed = new Map<string, PlacedProblem | null>();
+
+/** Where a world's problem goes (computed once, then cached). */
+export function problemPlacement(id: string, problem: string): PlacedProblem | null {
+  const key = `${id}:${problem}`;
+  if (!placed.has(key)) {
+    const def = PROBLEMS[id]?.find((d) => d.id === problem);
+    placed.set(key, def ? placeProblem(() => basePlan(id), def) : null);
+  }
+  return placed.get(key)!;
+}
+
+function basePlan(id: string): Plan {
   const s = SCENARIOS.find((x) => x.id === id);
   if (!s) throw new Error(`Unknown scenario ${id}`);
-  return buildInstance(() => {
-    const plan = s.build();
-    plan.o.className = s.cls;
-    plan.o.subclass = s.sub;
+  const plan = s.build();
+  plan.o.className = s.cls;
+  plan.o.subclass = s.sub;
+  return plan;
+}
+
+/**
+ * Build a catalogue world: an instance (people, clutter, lighting) and optionally a problem
+ * (a spill, a blockage, a dropped item or a hazard) the robot has to deal with.
+ */
+export function buildScenario(id: string, instance: InstanceKind = 'standard', seed = 1, problem?: string): Project {
+  const pp = problem ? problemPlacement(id, problem) : null;
+  const p = buildInstance(() => {
+    const plan = basePlan(id);
+    if (pp) drawProblem(plan, pp);
     return plan;
   }, instance, seed);
+  if (pp && p.scenario) {
+    p.name = `${p.name}: ${pp.def.label}`;
+    p.scenario.problem = { id: pp.def.id, kind: pp.def.kind, label: pp.def.label, about: pp.def.about };
+    p.scenario.notes = [`Problem: ${pp.def.label}. ${pp.def.about} It was placed at the first spot near "${pp.def.near}" where every design check still passes.`, ...p.scenario.notes];
+  }
+  return p;
 }
 
 /**
@@ -445,7 +475,7 @@ export function matchRequirement(text: string): { info: ScenarioInfo; score: num
   const stem = (w: string) => w.replace(/(ing|ers|er|es|s)$/, '');
   const need = [...new Set(words.filter((w) => w.length > 2 && !stop.has(w)).map(stem))];
   return SCENARIOS.map((info) => {
-    const hay = `${info.cls} ${info.sub} ${info.title} ${info.summary} ${info.robot} ${KEYWORDS[info.id] ?? ''}`.toLowerCase();
+    const hay = `${info.cls} ${info.sub} ${info.title} ${info.summary} ${info.robot} ${KEYWORDS[info.id] ?? ''} ${(PROBLEMS[info.id] ?? []).map((d) => d.label).join(' ')}`.toLowerCase();
     const tokens = new Set((hay.match(/[a-z]+/g) ?? []).map(stem));
     let score = 0;
     for (const w of need) if (tokens.has(w)) score += 2; else if ([...tokens].some((t) => t.length > 3 && (t.startsWith(w) || w.startsWith(t)))) score += 1;
