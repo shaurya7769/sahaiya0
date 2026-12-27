@@ -1,118 +1,457 @@
 {
-  "id": "home-cleaning-2bhk",
-  "version": "1.0.0",
-  "title": "2BHK apartment deep clean",
-  "category": "house-cleaning",
-  "source": "authored floor plan, 10 m x 8 m",
-  "units": "metre",
-  "frame": "ENU",
-  "clock": {
-    "stepHz": 20,
-    "seed": 42
+ "id": "home-cleaning-2bhk",
+ "version": "2.0.0",
+ "title": "Home cleaning, 2BHK flat",
+ "category": "house-cleaning",
+ "source": "SAHAIYA Sim Studio scenario \"2BHK apartment deep clean\", furnished with NVIDIA SimReady assets",
+ "units": "metre",
+ "frame": "ENU",
+ "clock": {
+  "stepHz": 20,
+  "seed": 42
+ },
+ "size": {
+  "w": 10.2,
+  "d": 8.2
+ },
+ "start": {
+  "x": 8.4,
+  "z": 6.7
+ },
+ "site": {
+  "x": 8.4,
+  "z": 6.7
+ },
+ "taskPoints": [
+  {
+   "x": 4.8,
+   "z": 3.3,
+   "label": "Living room floor",
+   "dwellS": [
+    600,
+    900
+   ]
   },
-  "size": {
-    "w": 10,
-    "d": 8
+  {
+   "x": 8.95,
+   "z": 2.5,
+   "label": "Kitchen floor",
+   "dwellS": [
+    600,
+    900
+   ]
   },
-  "start": {
-    "x": 0.6,
-    "z": 0.6
+  {
+   "x": 2.5,
+   "z": 3.5,
+   "label": "Master bedroom floor",
+   "dwellS": [
+    450,
+    700
+   ]
   },
-  "site": {
-    "x": 1.2,
-    "z": 1.2
+  {
+   "x": 2.9,
+   "z": 6.5,
+   "label": "Second bedroom floor",
+   "dwellS": [
+    300,
+    500
+   ]
   },
-  "taskPoints": [
-    {
-      "x": 8.4,
-      "z": 1.4,
-      "label": "Kitchen counter",
-      "dwellS": [
-        600,
-        900
-      ]
-    },
-    {
-      "x": 8.6,
-      "z": 6.6,
-      "label": "Bathroom 1",
-      "dwellS": [
-        480,
-        720
-      ]
-    },
-    {
-      "x": 1.4,
-      "z": 6.6,
-      "label": "Bathroom 2",
-      "dwellS": [
-        480,
-        720
-      ]
-    },
-    {
-      "x": 5.0,
-      "z": 4.4,
-      "label": "Living room floor",
-      "dwellS": [
-        600,
-        900
-      ]
-    }
-  ],
-  "obstacles": [
-    {
-      "x": 3.5,
-      "z": 2.0,
-      "w": 0.2,
-      "d": 4.0,
-      "label": "Wall (living / bedroom)",
-      "h": 2.7
-    },
-    {
-      "x": 6.5,
-      "z": 6.0,
-      "w": 0.2,
-      "d": 4.0,
-      "label": "Wall (kitchen / bath)",
-      "h": 2.7
-    },
-    {
-      "x": 5.0,
-      "z": 5.8,
-      "w": 1.8,
-      "d": 0.9,
-      "label": "Sofa",
-      "h": 0.8
-    },
-    {
-      "x": 8.4,
-      "z": 2.8,
-      "w": 1.0,
-      "d": 0.8,
-      "label": "Dining table",
-      "h": 0.75
-    },
-    {
-      "x": 2.0,
-      "z": 4.6,
-      "w": 1.6,
-      "d": 2.0,
-      "label": "Bed",
-      "h": 0.5
-    }
-  ],
-  "actors": [
-    {
-      "id": "provider",
-      "role": "provider",
-      "radiusM": 0.25,
-      "speedMps": 1.1
-    }
-  ],
-  "goal": "Visit every cleaning station once, keep clear of furniture, finish within 75 minutes on site.",
-  "evaluator": {
-    "minClearanceM": 0.1,
-    "maxTaskTimeS": 4500
+  {
+   "x": 4.6,
+   "z": 6.4,
+   "label": "Bathroom 2",
+   "dwellS": [
+    400,
+    600
+   ]
+  },
+  {
+   "x": 6.5,
+   "z": 6.4,
+   "label": "Bathroom 1",
+   "dwellS": [
+    400,
+    600
+   ]
+  },
+  {
+   "x": 2.1,
+   "z": 4.8,
+   "label": "Corridor",
+   "dwellS": [
+    120,
+    240
+   ]
   }
+ ],
+ "obstacles": [
+  {
+   "x": 5.1,
+   "z": 0.1,
+   "w": 10.2,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 1"
+  },
+  {
+   "x": 5.1,
+   "z": 8.1,
+   "w": 10.2,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 2"
+  },
+  {
+   "x": 0.1,
+   "z": 4.1,
+   "w": 0.2,
+   "d": 8,
+   "h": 2.7,
+   "label": "Wall 3"
+  },
+  {
+   "x": 10.1,
+   "z": 2.25,
+   "w": 0.2,
+   "d": 4.3,
+   "h": 2.7,
+   "label": "Wall 4"
+  },
+  {
+   "x": 10.1,
+   "z": 6.65,
+   "w": 0.2,
+   "d": 2.9,
+   "h": 2.7,
+   "label": "Wall 5"
+  },
+  {
+   "x": 3.5,
+   "z": 1.625,
+   "w": 0.12,
+   "d": 3.05,
+   "h": 2.7,
+   "label": "Wall 6"
+  },
+  {
+   "x": 3.5,
+   "z": 4.175,
+   "w": 0.12,
+   "d": 0.25,
+   "h": 2.7,
+   "label": "Wall 7"
+  },
+  {
+   "x": 7.7,
+   "z": 1.4,
+   "w": 0.12,
+   "d": 2.6,
+   "h": 2.7,
+   "label": "Wall 8"
+  },
+  {
+   "x": 7.7,
+   "z": 4.1,
+   "w": 0.12,
+   "d": 0.4,
+   "h": 2.7,
+   "label": "Wall 9"
+  },
+  {
+   "x": 1.8,
+   "z": 4.3,
+   "w": 3.52,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 10"
+  },
+  {
+   "x": 8.9,
+   "z": 4.3,
+   "w": 2.52,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 11"
+  },
+  {
+   "x": 1.3,
+   "z": 5.3,
+   "w": 2.46,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 12"
+  },
+  {
+   "x": 3.8,
+   "z": 5.3,
+   "w": 0.8,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 13"
+  },
+  {
+   "x": 5.475,
+   "z": 5.3,
+   "w": 1.05,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 14"
+  },
+  {
+   "x": 7.425,
+   "z": 5.3,
+   "w": 1.35,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 15"
+  },
+  {
+   "x": 9.55,
+   "z": 5.3,
+   "w": 1.16,
+   "d": 0.12,
+   "h": 2.7,
+   "label": "Wall 16"
+  },
+  {
+   "x": 3.7,
+   "z": 6.7,
+   "w": 0.12,
+   "d": 2.8,
+   "h": 2.7,
+   "label": "Wall 17"
+  },
+  {
+   "x": 5.5,
+   "z": 6.7,
+   "w": 0.12,
+   "d": 2.8,
+   "h": 2.7,
+   "label": "Wall 18"
+  },
+  {
+   "x": 7.3,
+   "z": 6.7,
+   "w": 0.12,
+   "d": 2.8,
+   "h": 2.7,
+   "label": "Wall 19"
+  },
+  {
+   "x": 1.2,
+   "z": 2,
+   "w": 2,
+   "d": 1.6,
+   "h": 0.42,
+   "label": "Double bed frame"
+  },
+  {
+   "x": 0.452,
+   "z": 0.88,
+   "w": 0.463,
+   "d": 0.575,
+   "h": 0.894,
+   "label": "Bedside table"
+  },
+  {
+   "x": 0.452,
+   "z": 3.12,
+   "w": 0.463,
+   "d": 0.575,
+   "h": 0.894,
+   "label": "Bedside table"
+  },
+  {
+   "x": 3.13,
+   "z": 1.3,
+   "w": 0.6,
+   "d": 1.8,
+   "h": 2.1,
+   "label": "Wardrobe"
+  },
+  {
+   "x": 2.1,
+   "z": 0.38,
+   "w": 0.315,
+   "d": 0.319,
+   "h": 0.96,
+   "label": "Humidifier"
+  },
+  {
+   "x": 3.78,
+   "z": 1.5,
+   "w": 0.42,
+   "d": 1.5,
+   "h": 0.5,
+   "label": "TV unit"
+  },
+  {
+   "x": 4.85,
+   "z": 1.5,
+   "w": 0.6,
+   "d": 1.2,
+   "h": 0.443,
+   "label": "Low coffee table"
+  },
+  {
+   "x": 5.95,
+   "z": 1.5,
+   "w": 0.703,
+   "d": 1.526,
+   "h": 0.728,
+   "label": "Two-seat sofa"
+  },
+  {
+   "x": 6.3,
+   "z": 3.4,
+   "w": 1.2,
+   "d": 0.8,
+   "h": 0.75,
+   "label": "Dining table"
+  },
+  {
+   "x": 6,
+   "z": 2.75,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.9,
+   "label": "Dining chair"
+  },
+  {
+   "x": 6.6,
+   "z": 2.75,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.9,
+   "label": "Dining chair"
+  },
+  {
+   "x": 6,
+   "z": 4.05,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.9,
+   "label": "Dining chair"
+  },
+  {
+   "x": 6.6,
+   "z": 4.05,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.9,
+   "label": "Dining chair"
+  },
+  {
+   "x": 9.675,
+   "z": 1.22,
+   "w": 0.611,
+   "d": 1.822,
+   "h": 1.213,
+   "label": "Kitchenette module (sink, hob, cabinets)"
+  },
+  {
+   "x": 9.612,
+   "z": 2.72,
+   "w": 0.736,
+   "d": 0.907,
+   "h": 1.735,
+   "label": "Refrigerator"
+  },
+  {
+   "x": 8.096,
+   "z": 0.92,
+   "w": 0.631,
+   "d": 1.241,
+   "h": 0.9,
+   "label": "Kitchen counter"
+  },
+  {
+   "x": 8.14,
+   "z": 1.88,
+   "w": 0.721,
+   "d": 0.615,
+   "h": 0.874,
+   "label": "Dishwasher"
+  },
+  {
+   "x": 1.15,
+   "z": 5.781,
+   "w": 1.802,
+   "d": 0.802,
+   "h": 0.759,
+   "label": "Study desk"
+  },
+  {
+   "x": 1.15,
+   "z": 6.55,
+   "w": 0.622,
+   "d": 0.706,
+   "h": 1.091,
+   "label": "Desk chair"
+  },
+  {
+   "x": 1.2,
+   "z": 7.45,
+   "w": 2,
+   "d": 1,
+   "h": 0.42,
+   "label": "Single bed frame"
+  },
+  {
+   "x": 2.55,
+   "z": 7.749,
+   "w": 0.575,
+   "d": 0.463,
+   "h": 0.894,
+   "label": "Bedside table"
+  },
+  {
+   "x": 4.1,
+   "z": 7.627,
+   "w": 0.405,
+   "d": 0.706,
+   "h": 1.038,
+   "label": "Toilet"
+  },
+  {
+   "x": 6.9,
+   "z": 7.627,
+   "w": 0.405,
+   "d": 0.706,
+   "h": 1.038,
+   "label": "Toilet"
+  },
+  {
+   "x": 9.65,
+   "z": 7.65,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.85,
+   "label": "Washing machine"
+  },
+  {
+   "x": 8.4,
+   "z": 7.92,
+   "w": 0.4,
+   "d": 0.14,
+   "h": 0.12,
+   "label": "Robot dock"
+  }
+ ],
+ "actors": [
+  {
+   "id": "provider",
+   "role": "provider",
+   "radiusM": 0.25,
+   "speedMps": 1.1
+  }
+ ],
+ "goal": "A cleaning robot leaves its dock in the utility room and cleans every room of a furnished two-bedroom flat.",
+ "evaluator": {
+  "minClearanceM": 0.05,
+  "maxTaskTimeS": 5100
+ }
 }

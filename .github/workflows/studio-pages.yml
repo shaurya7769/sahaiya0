@@ -4,7 +4,7 @@ name: Sim Studio site
 on:
   push:
     branches: [main]
-    paths: ['apps/studio/**', 'package-lock.json', '.github/workflows/studio-pages.yml']
+    paths: ['apps/studio/**', 'tools/simready/**', 'package-lock.json', '.github/workflows/studio-pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # NVIDIA SimReady furniture for the scenarios (CC-BY 4.0): baked from the public Isaac Sim
+      # content bucket once, then cached until the catalogue or the baker changes.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        id: simready
+        with:
+          path: ~/simready-web
+          key: simready-${{ hashFiles('tools/simready/catalog.json', 'tools/simready/bake.py', 'tools/simready/build_library.py', 'tools/simready/optimize.mjs') }}
+      - name: Bake and optimise the SimReady asset library (about 25 minutes, then cached)
+        if: steps.simready.outputs.cache-hit != 'true'
+        run: |
+          pip install usd-core numpy
+          python tools/simready/build_library.py --out ~/simready-raw
+          mkdir -p ~/simready-web
+          cp ~/simready-raw/*.glb ~/simready-web/
+          node tools/simready/optimize.mjs ~/simready-web 15000
+      - run: mkdir -p apps/studio/public/simready && cp ~/simready-web/*.glb apps/studio/public/simready/
       - run: npm run studio:build
         env:
           STUDIO_BASE: /${{ github.event.repository.name }}/

@@ -1,25 +1,167 @@
 {
-  "id": "home-cooking-kitchen",
-  "version": "1.0.0",
-  "title": "Home cook in a compact kitchen",
-  "category": "home-cooking",
-  "source": "authored floor plan, 4 m x 3 m",
-  "units": "metre",
-  "frame": "ENU",
-  "clock": { "stepHz": 20, "seed": 7 },
-  "size": { "w": 4, "d": 3 },
-  "start": { "x": 0.4, "z": 0.4 },
-  "site": { "x": 0.8, "z": 0.8 },
-  "taskPoints": [
-    { "x": 3.4, "z": 0.6, "label": "Prep counter", "dwellS": [900, 1200] },
-    { "x": 3.4, "z": 2.4, "label": "Stove", "dwellS": [1500, 2100] },
-    { "x": 1.6, "z": 2.5, "label": "Sink", "dwellS": [300, 600] }
-  ],
-  "obstacles": [
-    { "x": 2.0, "z": 1.5, "w": 1.0, "d": 0.6, "label": "Island", "h": 0.9 },
-    { "x": 0.3, "z": 2.4, "w": 0.6, "d": 0.6, "label": "Fridge", "h": 1.8 }
-  ],
-  "actors": [{ "id": "provider", "role": "provider", "radiusM": 0.25, "speedMps": 0.8 }],
-  "goal": "Cook dinner for four and clean up within 75 minutes.",
-  "evaluator": { "minClearanceM": 0.05, "maxTaskTimeS": 4500 }
+ "id": "home-cooking-kitchen",
+ "version": "2.0.0",
+ "title": "Galley kitchen",
+ "category": "home-cooking",
+ "source": "SAHAIYA Sim Studio scenario \"Galley kitchen for a cooking robot\", furnished with NVIDIA SimReady assets",
+ "units": "metre",
+ "frame": "ENU",
+ "clock": {
+  "stepHz": 20,
+  "seed": 7
+ },
+ "size": {
+  "w": 4.4,
+  "d": 3.4
+ },
+ "start": {
+  "x": 0.65,
+  "z": 1.65
+ },
+ "site": {
+  "x": 0.65,
+  "z": 1.65
+ },
+ "taskPoints": [
+  {
+   "x": 0.67,
+   "z": 1.4,
+   "label": "Fridge",
+   "dwellS": [
+    60,
+    120
+   ]
+  },
+  {
+   "x": 2.65,
+   "z": 1.4,
+   "label": "Prep counter",
+   "dwellS": [
+    600,
+    900
+   ]
+  },
+  {
+   "x": 1.85,
+   "z": 2.05,
+   "label": "Hob",
+   "dwellS": [
+    900,
+    1500
+   ]
+  },
+  {
+   "x": 0.85,
+   "z": 2.05,
+   "label": "Sink",
+   "dwellS": [
+    300,
+    600
+   ]
+  },
+  {
+   "x": 3.43,
+   "z": 2.05,
+   "label": "Serving counter",
+   "dwellS": [
+    120,
+    300
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "x": 2.2,
+   "z": 0.1,
+   "w": 4.4,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 1"
+  },
+  {
+   "x": 2.2,
+   "z": 3.3,
+   "w": 4.4,
+   "d": 0.2,
+   "h": 2.7,
+   "label": "Wall 2"
+  },
+  {
+   "x": 0.1,
+   "z": 0.65,
+   "w": 0.2,
+   "d": 1.1,
+   "h": 2.7,
+   "label": "Wall 3"
+  },
+  {
+   "x": 0.1,
+   "z": 2.7,
+   "w": 0.2,
+   "d": 1.2,
+   "h": 2.7,
+   "label": "Wall 4"
+  },
+  {
+   "x": 4.3,
+   "z": 1.7,
+   "w": 0.2,
+   "d": 3.2,
+   "h": 2.7,
+   "label": "Wall 5"
+  },
+  {
+   "x": 0.67,
+   "z": 0.588,
+   "w": 0.907,
+   "d": 0.736,
+   "h": 1.735,
+   "label": "Refrigerator"
+  },
+  {
+   "x": 2.65,
+   "z": 0.56,
+   "w": 3.023,
+   "d": 0.68,
+   "h": 0.927,
+   "label": "Prep counter"
+  },
+  {
+   "x": 1.21,
+   "z": 2.875,
+   "w": 1.822,
+   "d": 0.611,
+   "h": 1.213,
+   "label": "Sink and hob module"
+  },
+  {
+   "x": 2.47,
+   "z": 2.82,
+   "w": 0.615,
+   "d": 0.721,
+   "h": 0.874,
+   "label": "Dishwasher"
+  },
+  {
+   "x": 3.43,
+   "z": 2.864,
+   "w": 1.241,
+   "d": 0.631,
+   "h": 0.9,
+   "label": "Serving counter"
+  }
+ ],
+ "actors": [
+  {
+   "id": "provider",
+   "role": "provider",
+   "radiusM": 0.25,
+   "speedMps": 0.8
+  }
+ ],
+ "goal": "A mobile manipulator fetches from the fridge, preps at the counter, cooks at the hob, washes up at the sink and plates on the opposite run.",
+ "evaluator": {
+  "minClearanceM": 0.05,
+  "maxTaskTimeS": 3900
+ }
 }

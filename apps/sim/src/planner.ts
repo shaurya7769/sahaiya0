@@ -23,7 +23,8 @@ export class GridPlanner {
         const x = (c + 0.5) * res;
         const z = (r + 0.5) * res;
         const nearEdge = x < inflate || z < inflate || x > size.w - inflate || z > size.d - inflate;
-        const hit = obstacles.some((o) => Math.abs(x - o.x) <= o.w / 2 + inflate && Math.abs(z - o.z) <= o.d / 2 + inflate);
+        // True distance to each box, so corners are rounded rather than squared off.
+        const hit = obstacles.some((o) => Math.hypot(Math.max(Math.abs(x - o.x) - o.w / 2, 0), Math.max(Math.abs(z - o.z) - o.d / 2, 0)) <= inflate);
         if (nearEdge || hit) this.blocked[r * this.cols + c] = 1;
       }
     }

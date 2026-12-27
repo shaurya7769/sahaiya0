@@ -268,6 +268,8 @@ export function projectToWorldPack(p: Project): WorldPack {
     minZ.push(fp.z - hd);
     maxZ.push(fp.z + hd);
   }
+  const sc = p.scenario;
+  if (sc) for (const t of sc.taskPoints) pts.push({ x: t.x, z: t.z });
   if (agent) pts.push({ x: agent.transform.position[0], z: agent.transform.position[2] });
   if (goal) pts.push({ x: goal.transform.position[0], z: goal.transform.position[2] });
   for (const q of pts) {
@@ -285,19 +287,22 @@ export function projectToWorldPack(p: Project): WorldPack {
   const tz = (z: number) => fix(Math.min(Math.max(z - z0, 0), z1 - z0), 3);
   const start = agent ? { x: tx(agent.transform.position[0]), z: tz(agent.transform.position[2]) } : { x: tx(0), z: tz(0) };
   const goalPt = goal ? { x: tx(goal.transform.position[0]), z: tz(goal.transform.position[2]) } : start;
-  const id = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio-scene';
+  const id = sc?.id ?? (p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio-scene');
+  const taskPoints: WorldPack['taskPoints'] = sc
+    ? sc.taskPoints.map((t) => ({ x: tx(t.x), z: tz(t.z), label: t.label, dwellS: t.dwellS ?? [10, 30] }))
+    : [{ ...goalPt, label: goal?.name ?? 'Goal', dwellS: [10, 30] }];
   return {
     id,
-    version: '1.0.0',
+    version: sc ? '2.0.0' : '1.0.0',
     title: p.name,
-    source: 'SAHAIYA Sim Studio export',
+    source: sc ? `SAHAIYA Sim Studio scenario "${sc.title}", furnished with NVIDIA SimReady assets` : 'SAHAIYA Sim Studio export',
     units: 'metre',
     frame: 'ENU',
     clock: { stepHz: Math.round(1 / p.rl.dt), seed: p.rl.ppo.seed },
     size: { w: fix(x1 - x0, 3), d: fix(z1 - z0, 3) },
     start,
     site: start,
-    taskPoints: [{ ...goalPt, label: goal?.name ?? 'Goal', dwellS: [10, 30] }],
+    taskPoints,
     obstacles: obstacles.map((o) => ({ ...o, x: tx(o.x), z: tz(o.z) })),
     actors: [
       {
@@ -307,8 +312,8 @@ export function projectToWorldPack(p: Project): WorldPack {
         speedMps: agent ? agent.robot.maxSpeed : 0.6,
       },
     ],
-    goal: `Reach ${goal?.name ?? 'the goal'} without collisions.`,
-    evaluator: { minClearanceM: 0.1, maxTaskTimeS: 300 },
+    goal: sc ? sc.purpose : `Reach ${goal?.name ?? 'the goal'} without collisions.`,
+    evaluator: { minClearanceM: sc?.minClearance ?? 0.1, maxTaskTimeS: sc ? Math.ceil((sc.taskPoints.reduce((a, t) => a + (t.dwellS?.[1] ?? 30), 0) * 1.1) / 300) * 300 : 300 },
   };
 }
 

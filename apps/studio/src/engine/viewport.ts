@@ -50,6 +50,7 @@ export class Viewport {
   physics: Physics | null = null;
   readonly player = new PolicyPlayer();
   private slots = new Map<string, Slot>();
+  private cutaway = 0;
   private pending = new Map<string, Promise<void>>();
   private ground: THREE.Mesh;
   private grid: THREE.GridHelper;
@@ -300,12 +301,27 @@ export class Viewport {
     o.rotation.set(t.rotation[0] * D2R, t.rotation[1] * D2R, t.rotation[2] * D2R);
     o.scale.set(...t.scale);
     o.visible = e.visible;
+    // Cutaway view of scenario walls: drawn lower, while physics, sensors and exports keep full height.
+    if (this.cutaway > 0 && e.kind === 'primitive' && e.source?.generator === 'scenario' && e.name.startsWith('Wall')) {
+      const h = e.size[1] * t.scale[1];
+      if (h > this.cutaway) {
+        o.scale.y = (t.scale[1] * this.cutaway) / h;
+        o.position.y = t.position[1] - (h - this.cutaway) / 2;
+      }
+    }
   }
 
   private async applyEnvironment(env: EnvironmentSettings, media: MediaRecord[]): Promise<void> {
     this.ground.scale.set(env.groundSize, env.groundSize, 1);
     (this.ground.material as THREE.MeshStandardMaterial).color.set(env.groundColor);
     this.grid.visible = env.showGrid;
+    if ((env.cutawayWalls ?? 0) !== this.cutaway) {
+      this.cutaway = env.cutawayWalls ?? 0;
+      for (const e of useStudio.getState().project.entities) {
+        const slot = this.slots.get(e.id);
+        if (slot) this.applyTransform(slot.object, e);
+      }
+    }
     this.grid.scale.setScalar(env.groundSize / 20);
     this.scene.fog = env.fogDensity > 0 ? new THREE.FogExp2(env.backgroundColor, env.fogDensity) : null;
     const key = JSON.stringify([env.background, env.backgroundColor, env.environmentId, env.backgroundMediaId, env.environmentIntensity]);

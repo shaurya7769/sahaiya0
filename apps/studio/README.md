@@ -38,6 +38,8 @@ Every push to `main` that touches `apps/studio` publishes the site with
 
 | Area | Where | Details |
 | --- | --- | --- |
+| Industrial scenarios | Scenarios button, welcome screen | Six worlds laid out to real dimensions and furnished with NVIDIA SimReady assets: 2BHK flat cleaning, galley kitchen cooking, corridor parcel delivery, warehouse pick and pack, hospital six-bed bay medicine runs, open-plan office delivery. Each has its own robot, dock, timed task points and design notes citing the standard it follows (NKBA kitchen clearances, HBN 04-01 bed spacing, NFPA 10 extinguisher travel, and so on). |
+| Design checks and maps | World tab | For a scenario: an occupancy map as the robot's lidar sees it, and checks that rerun as you edit: robot fits, dock clear, every task reachable with the required clearance (path length and tightest gap), no furniture overlaps. |
 | Build a scene from a prompt | Prompt tab | Claude, NVIDIA NIM, any OpenAI-compatible endpoint, or Ollama return a checked layout (room, objects, sizes, physics, RL roles, robot). Offline keyword templates work without a key. NVIDIA catalogue items and HDRI lighting are pulled in by name. |
 | Edit by hand | Scene tab, viewport, Inspect tab | Primitives, lights, goals, media screens; move/rotate/scale gizmo (W/E/R), undo/redo, duplicate, hide; materials, textures from imported images or videos. |
 | NVIDIA assets | NVIDIA tab | Featured robots and props (Jackal, Franka, Spot, Unitree G1, KLT bin, ...), and a browser over NVIDIA's public Omniverse / Isaac Sim 6.3 and 5.1 library (Robots, Props, SimReady, Environments, People, Sensors, Skies) with thumbnails. Streamed on demand, never copied into the repo. |
@@ -57,6 +59,7 @@ Every push to `main` that touches `apps/studio` publishes the site with
 | Each robot | URDF (ROS 2, Isaac Sim URDF importer), SDF model with Gazebo sensors and diff-drive plugin, MJCF with actuators, rangefinder lidar, IMU and camera, USDA articulation, GLB, spec JSON |
 | Selected object | GLB, glTF, OBJ, STL, PLY, USDZ, USDA |
 | Reinforcement learning | Policy JSON (MLP weights), training CSV, environment spec JSON, `sahaiya_nav.py` (Gymnasium env identical to the browser one, NumPy policy runner, ONNX export with PyTorch, Stable-Baselines3 training) |
+| Navigation | ROS 2 Nav2 map bundle: `map.pgm` + `map.yaml` for map_server, `waypoints.yaml` with the task points, PNG preview, README with the design checks |
 | Project | Project JSON, `.sahaiya.zip` bundle with every imported file |
 | Capture | PNG screenshot, WebM video recording, original media files |
 
@@ -98,5 +101,12 @@ CI runs both.
   Sim robots and props need the bridge because they compose many files.
 - The RL task is 2D navigation on the floor plan (the same model the robot uses in Simulate).
   For contact-rich manipulation, export to MJCF or USD and train in MuJoCo or Isaac Lab.
-- NVIDIA content is used under NVIDIA's Omniverse content license and is streamed, not
-  redistributed.
+- NVIDIA content from the NVIDIA tab is used under NVIDIA's Omniverse content license and is
+  streamed, not redistributed.
+- The scenario furniture is NVIDIA SimReady content released under CC-BY 4.0 (attribution:
+  NVIDIA Corporation, licence recorded per asset in `.simready/cache_data.json`). The site serves
+  web copies baked by `tools/simready` (see its README); only assets whose licence is CC-BY or
+  CC0 are baked. The USDA export references the original NVIDIA USD files at their public URLs,
+  lined up with the web copies, so Isaac Sim loads the full-quality assets with their physics.
+- Scenario walls are drawn cut away to 1.2 m by default (World tab, Cutaway walls); physics,
+  sensors, maps and exports use their full height.

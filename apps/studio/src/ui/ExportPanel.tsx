@@ -6,6 +6,7 @@ import { projectToSdfWorld, projectToMjcf, projectToWorldPack } from '../export/
 import { robotToUrdf, robotToSdf, robotToMjcf } from '../export/robot';
 import { projectJson, projectBundle, exportEverything } from '../export/bundle';
 import { getBlob } from '../lib/storage';
+import { navMapZip } from '../export/navmap';
 import { getViewport } from './viewportRef';
 import { Section } from './fields';
 
@@ -69,6 +70,7 @@ export function ExportPanel() {
           <button onClick={() => download(`${base}.sdf`, projectToSdfWorld(p), 'application/xml')}>SDF world (Gazebo)</button>
           <button onClick={() => download(`${base}.mjcf.xml`, projectToMjcf(p), 'application/xml')}>MJCF (MuJoCo)</button>
           <button onClick={() => download(`${base}.worldpack.json`, JSON.stringify(projectToWorldPack(p), null, 2), 'application/json')}>World Pack (SAHAIYA sim)</button>
+          <button onClick={() => run('navigation map', async () => download(`${base}.nav2-map.zip`, await navMapZip(p)))}>Navigation map (ROS 2 Nav2)</button>
         </div>
         <p className="hint">Z-up, metres. In single-file exports imported meshes become boxes in SDF/MJCF; "Export everything" includes the meshes.</p>
       </Section>

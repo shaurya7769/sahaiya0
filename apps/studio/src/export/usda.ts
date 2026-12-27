@@ -290,6 +290,35 @@ export function projectToUsda(p: Project, opts: UsdExportOptions = {}): string {
       w.close();
       continue;
     }
+    // NVIDIA SimReady assets: reference the original USD (with its materials and physics)
+    // instead of baking the browser copy, lined up exactly like the baked mesh.
+    const rec = e.kind === 'asset' ? p.assets.find((a) => a.id === e.assetId) : undefined;
+    if (rec?.usdUrl && rec.usdFrame) {
+      const fr = rec.usdFrame;
+      w.open(`def Xform "${name}"`, apis(bodyApis(e)));
+      body();
+      bindMat();
+      ops(t.rpy, t.scale);
+      w.open('def Xform "yup_to_zup"');
+      w.line('float xformOp:rotateX = 90');
+      w.line('uniform token[] xformOpOrder = ["xformOp:rotateX"]');
+      w.open('def Xform "pivot"');
+      w.line(`double3 xformOp:translate = ${tuple(fr.pivot.map((v) => -v))}`);
+      w.line('uniform token[] xformOpOrder = ["xformOp:translate"]');
+      w.open('def Xform "source_units"');
+      const zUp = fr.up.toUpperCase() === 'Z';
+      if (zUp) w.line('float xformOp:rotateX = -90');
+      w.line(`float3 xformOp:scale = ${tuple([fr.mpu, fr.mpu, fr.mpu])}`);
+      w.line(`uniform token[] xformOpOrder = [${zUp ? '"xformOp:rotateX", ' : ''}"xformOp:scale"]`);
+      w.open('def Xform "simready"', [`prepend references = @${rec.usdUrl}@`]);
+      w.line(`custom string sahaiya:license = "${rec.license ?? 'CC-BY-4.0'}"`);
+      w.close();
+      w.close();
+      w.close();
+      w.close();
+      w.close();
+      continue;
+    }
     // assets and screens: baked meshes from the viewport objects
     const obj = opts.objectOf?.(e.id);
     w.open(`def Xform "${name}"`, apis(bodyApis(e)));

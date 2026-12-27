@@ -8,7 +8,7 @@ import type { Project } from '../types';
 import { applyImportResult } from './actions';
 import { Text } from './fields';
 
-export function Toolbar({ onSettings, onHelp, onPanels }: { onSettings: () => void; onHelp: () => void; onPanels: (w: 'left' | 'right') => void }) {
+export function Toolbar({ onSettings, onHelp, onScenarios, onPanels }: { onSettings: () => void; onHelp: () => void; onScenarios: () => void; onPanels: (w: 'left' | 'right') => void }) {
   const name = useStudio((s) => s.project.name);
   const mode = useStudio((s) => s.mode);
   const gizmo = useStudio((s) => s.gizmo);
@@ -43,7 +43,7 @@ export function Toolbar({ onSettings, onHelp, onPanels }: { onSettings: () => vo
       <div className="proj-name"><Text value={name} onChange={(v) => st().renameProject(v)} /></div>
       <div className="group">
         <button onClick={() => fresh(false)} title="New empty scene">New</button>
-        <button onClick={() => fresh(true)} title="Starter room with a robot">Starter</button>
+        <button onClick={onScenarios} title="Real-size worlds furnished with NVIDIA SimReady assets">Scenarios</button>
         <button onClick={open} title="Open a project (.json, .sahaiya.zip) or a World Pack">Open</button>
         <Recent />
       </div>

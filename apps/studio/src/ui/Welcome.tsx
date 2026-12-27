@@ -3,25 +3,25 @@ import { starterProject, emptyProject } from '../lib/defaults';
 import { sceneFromPrompt } from '../ai/offline';
 import { applyScene } from '../ai/apply';
 import { saveProject } from '../lib/storage';
+import { SCENARIOS, buildScenario } from '../scenarios/catalog';
 import { getViewport } from './viewportRef';
 
-const EXAMPLES = [
-  { title: 'Starter room', note: 'A delivery robot, furniture and a goal. Train it in a minute.', prompt: '' },
-  { title: 'Warehouse aisle', note: 'Shelf racks, pallets and a 4-wheel AMR with 32-ray lidar.', prompt: 'Warehouse aisle 14 x 10 m with 6 shelf racks, pallets, crates and a 4-wheel AMR with 32-ray lidar' },
-  { title: 'Apartment', note: 'Living room with sofa, TV and dining set, a delivery robot.', prompt: '2BHK living room with a sofa, TV unit, dining table with 4 chairs and a delivery robot' },
-  { title: 'Hospital ward', note: 'Beds, cabinets and a tall medicine runner robot.', prompt: 'Hospital ward with 4 beds and cabinets, a tall medicine runner robot' },
-];
-
-export function openExample(i: number): void {
+/** Open a catalogue scenario (or the starter room) as the current project. */
+export function openScenario(id: string): void {
   const st = useStudio.getState();
-  const ex = EXAMPLES[i];
-  let p = starterProject();
-  if (ex.prompt) {
-    p = emptyProject(ex.title);
-    const applied = applyScene(sceneFromPrompt(ex.prompt, 7), p, ex.prompt, 'prompt-template');
-    p.entities = applied.entities;
-    p.environment = { ...p.environment, groundSize: applied.groundSize, groundColor: applied.floorColor };
-  }
+  const p = id === 'starter' ? starterProject() : buildScenario(id);
+  st.setProject(p);
+  void saveProject(p);
+  setTimeout(() => getViewport()?.frame(), 400);
+}
+
+/** Kept for the old prompt-built examples (Learn panel links). */
+export function openExample(prompt: string, title: string): void {
+  const st = useStudio.getState();
+  const p = emptyProject(title);
+  const applied = applyScene(sceneFromPrompt(prompt, 7), p, prompt, 'prompt-template');
+  p.entities = applied.entities;
+  p.environment = { ...p.environment, groundSize: applied.groundSize, groundColor: applied.floorColor };
   st.setProject(p);
   void saveProject(p);
   setTimeout(() => getViewport()?.frame(), 400);
@@ -33,15 +33,22 @@ export function Welcome({ onClose, onPrompt, onNvidia }: { onClose: () => void; 
       <div className="modal welcome" role="dialog" aria-label="Welcome" onClick={(e) => e.stopPropagation()}>
         <h2>SAHAIYA Sim Studio</h2>
         <p className="lead">Build robot simulation worlds in your browser: describe a place, pull in NVIDIA robots and props, design a robot, teach it to drive with reinforcement learning, and export everything to Isaac Sim, ROS, Gazebo or MuJoCo.</p>
-        <h3>Start from an example</h3>
+        <h3>Start from a scenario</h3>
         <div className="example-grid">
-          {EXAMPLES.map((e, i) => (
-            <button key={e.title} className="example" onClick={() => { openExample(i); onClose(); }}>
+          {SCENARIOS.map((e) => (
+            <button key={e.id} className="example" onClick={() => { openScenario(e.id); onClose(); }}>
               <b>{e.title}</b>
-              <span>{e.note}</span>
+              <span>{e.summary}</span>
+              <span className="robot-tag">{e.robot}</span>
             </button>
           ))}
+          <button className="example" onClick={() => { openScenario('starter'); onClose(); }}>
+            <b>Starter room</b>
+            <span>One room, a few boxes and a goal. Trains in a minute.</span>
+            <span className="robot-tag">Delivery robot</span>
+          </button>
         </div>
+        <p className="hint">Scenarios are laid out to real dimensions and furnished with NVIDIA SimReady assets (CC-BY 4.0). Each comes with task points, a navigation map and design checks in the World tab.</p>
         <h3>Or</h3>
         <div className="btn-grid">
           <button className="primary" onClick={() => { onPrompt(); onClose(); }}>Describe a scene</button>
@@ -85,7 +92,7 @@ export function Help({ onClose }: { onClose: () => void }) {
         <h3>About</h3>
         <p className="hint">
           Part of the SAHAIYA project (DSCE). Source: <a href="https://github.com/shaurya7769/sahaiya0" target="_blank" rel="noreferrer">github.com/shaurya7769/sahaiya0</a>.
-          NVIDIA assets are streamed from NVIDIA's public Omniverse content and are subject to NVIDIA's license. Built with three.js, Rapier, OpenUSD and TinyUSDZ.
+          NVIDIA assets in the NVIDIA tab are streamed from NVIDIA's public Omniverse content and are subject to NVIDIA's license. Scenario furniture: NVIDIA SimReady assets © NVIDIA Corporation, CC-BY 4.0, converted for the web. Built with three.js, Rapier, OpenUSD and TinyUSDZ.
         </p>
         <div className="row-actions end"><button className="primary" onClick={onClose}>Close</button></div>
       </div>

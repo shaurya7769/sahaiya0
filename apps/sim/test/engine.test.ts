@@ -15,7 +15,7 @@ const completedJob: JobRecord = {
 
 describe('World Pack contract', () => {
   it('accepts every bundled pack', () => {
-    for (const p of ['home-cleaning-2bhk', 'home-cooking-kitchen', 'corridor-delivery']) expect(pack(p).units).toBe('metre');
+    for (const p of ['home-cleaning-2bhk', 'home-cooking-kitchen', 'corridor-delivery', 'warehouse-picking', 'hospital-ward', 'office-delivery']) expect(pack(p).units).toBe('metre');
   });
 
   it('rejects wrong units, missing fields and points off the floor', () => {
@@ -37,11 +37,20 @@ describe('planner', () => {
 });
 
 describe('replay', () => {
+  it('runs every bundled pack end to end with no contacts', async () => {
+    for (const name of ['home-cleaning-2bhk', 'home-cooking-kitchen', 'corridor-delivery', 'warehouse-picking', 'hospital-ward', 'office-delivery']) {
+      const { report } = await replay(pack(name), completedJob);
+      expect(report.metrics.contacts, name).toBe(0);
+      expect(report.passed, `${name}: ${JSON.stringify(report.checks.filter((c) => !c.passed))}`).toBe(true);
+    }
+  });
+
   it('replays a completed job and passes the scenario checks', async () => {
-    const { report, samples, markers } = await replay(pack('home-cleaning-2bhk'), completedJob);
+    const world = pack('home-cleaning-2bhk');
+    const { report, samples, markers } = await replay(world, completedJob);
     expect(report.passed).toBe(true);
     expect(report.metrics.contacts).toBe(0);
-    expect(report.metrics.minClearanceM).toBeGreaterThanOrEqual(0.1);
+    expect(report.metrics.minClearanceM).toBeGreaterThanOrEqual(world.evaluator.minClearanceM);
     expect(report.metrics.taskTimeS).toBeGreaterThan(2160);
     expect(markers.map((m) => m.action)).toEqual(['acceptQuote', 'start', 'submitCompletion', 'confirmCompletion']);
     expect(samples.at(-1)!.phase).toBe('completed');

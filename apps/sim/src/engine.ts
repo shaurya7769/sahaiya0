@@ -37,7 +37,8 @@ export async function replay(pack: WorldPack, job: JobRecord, seedOverride?: num
   // Build the broad phase once so scene queries see the static colliders.
   world.step();
 
-  const planner = new GridPlanner(pack.size, pack.obstacles, actor.radiusM + pack.evaluator.minClearanceM + 0.05);
+  // 5 cm grid; half a cell of margin keeps the measured clearance above the limit after discretisation.
+  const planner = new GridPlanner(pack.size, pack.obstacles, actor.radiusM + pack.evaluator.minClearanceM + 0.025, 0.05);
   const clearanceAt = (p: Point): number => {
     const hit = world.projectPoint({ x: p.x, y: 0.25, z: p.z }, true, undefined);
     if (!hit) return Infinity;

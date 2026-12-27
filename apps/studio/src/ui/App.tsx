@@ -136,7 +136,7 @@ export function App() {
 
   return (
     <div className={`app panels-${panels}`}>
-      <Toolbar onSettings={() => setSettings(true)} onHelp={() => setHelp(true)} onPanels={(w) => setPanels((p) => (p === w ? 'none' : w))} />
+      <Toolbar onSettings={() => setSettings(true)} onHelp={() => setHelp(true)} onScenarios={() => setWelcome(true)} onPanels={(w) => setPanels((p) => (p === w ? 'none' : w))} />
       <aside className="side left">
         <Tabs<Left> value={left} onChange={setLeft} tabs={[{ id: 'prompt', label: 'Prompt' }, { id: 'scene', label: 'Scene' }, { id: 'nvidia', label: 'NVIDIA' }, { id: 'library', label: 'Library' }]} />
         <ErrorBoundary label={left} key={left}>
