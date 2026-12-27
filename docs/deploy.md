@@ -9,6 +9,13 @@ On free plans the API sleeps after 15 idle minutes, so the first request after t
 a minute. The database pauses after a week with no use. For real users, set `plan: starter` in
 `render.yaml` (paid, always on).
 
+## Current setup
+
+- Supabase project **sahaiya** (ref `iostumtbkiuozwousptv`, Mumbai `ap-south-1`, free plan). The
+  schema, both Prisma migrations and the demo data are already applied. Row level security is on
+  for every app table and the Supabase REST roles (`anon`, `authenticated`) have no grants, because
+  the app reaches the database only through the API.
+
 ## Steps
 
 1. Create a Supabase project. Under *Connect*, copy the **session pooler** connection string
