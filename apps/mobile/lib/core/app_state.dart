@@ -12,6 +12,9 @@ class AppState extends ChangeNotifier {
 
   final ApiClient api;
   Session? session;
+
+  /// The signed-in user's own record (name, email, provider profile), loaded after sign-in.
+  Json? me;
   static const _key = 'sahaiya.session';
   static const _serverKey = 'sahaiya.server';
 
@@ -38,6 +41,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> signOut() async {
     session = null;
+    me = null;
     api.token = null;
     notifyListeners();
     await (await SharedPreferences.getInstance()).remove(_key);
@@ -47,7 +51,19 @@ class AppState extends ChangeNotifier {
     session = s;
     api.token = s.token;
     notifyListeners();
+    refreshMe();
   }
+
+  Future<void> refreshMe() async {
+    try {
+      me = await api.me();
+      notifyListeners();
+    } catch (_) {
+      // Name and email are decoration; screens still work without them.
+    }
+  }
+
+  String? get displayName => me?['displayName'] as String?;
 }
 
 class AppScope extends InheritedNotifier<AppState> {

@@ -47,12 +47,13 @@ class ServiceRequest {
       description = j['description'] as String,
       status = j['status'] as String,
       categoryName = (j['category'] as Json?)?['name'] as String?,
+      categorySlug = (j['category'] as Json?)?['slug'] as String?,
       exactAddress = j['exactAddress'] as String?,
       createdAt = _date(j['createdAt'])!,
       jobId = (j['job'] as Json?)?['id'] as String?,
       latestOwnQuote = ((j['quotes'] as List?)?.isNotEmpty ?? false) ? Quote.fromJson((j['quotes'] as List).first as Json) : null;
   final String id, description, status;
-  final String? categoryName, exactAddress, jobId;
+  final String? categoryName, categorySlug, exactAddress, jobId;
   final DateTime createdAt;
   final Quote? latestOwnQuote;
 }
@@ -96,15 +97,21 @@ class Job {
       availableActions = List<String>.from((j['availableActions'] as List?) ?? const []),
       amountMinor = (j['acceptedQuote'] as Json?)?['amountMinor'] as int?,
       scope = (j['acceptedQuote'] as Json?)?['scope'] as String?,
+      scheduledFor = _date((j['acceptedQuote'] as Json?)?['scheduledFor']),
       title = ((j['request'] as Json?)?['category'] as Json?)?['name'] as String?,
+      categorySlug = ((j['request'] as Json?)?['category'] as Json?)?['slug'] as String?,
+      description = (j['request'] as Json?)?['description'] as String?,
       providerName = (((j['provider'] as Json?)?['user']) as Json?)?['displayName'] as String?,
       customerName = (j['customer'] as Json?)?['displayName'] as String?,
       hasReview = j['review'] != null,
       events = ((j['events'] as List?) ?? const []).map((e) => JobEvent.fromJson(e as Json)).toList();
   final String id, requestId, status;
   final int version;
-  final String? myRole, scope, title, providerName, customerName;
+  final String? myRole, scope, title, categorySlug, description, providerName, customerName;
+  final DateTime? scheduledFor;
   final int? amountMinor;
+
+  bool get isActive => const {'SCHEDULED', 'IN_PROGRESS', 'COMPLETION_SUBMITTED', 'DISPUTED'}.contains(status);
   final List<String> availableActions;
   final bool hasReview;
   final List<JobEvent> events;

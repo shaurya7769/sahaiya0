@@ -17,8 +17,10 @@ Future<void> settle(WidgetTester tester, Finder until) async {
 
 /// Scrolls the target into view first: on a small emulator screen the category chips and the
 /// helper suggestions sit in horizontal lists.
-Future<void> tapText(WidgetTester tester, String text) async {
-  final target = find.text(text).first;
+Future<void> tapText(WidgetTester tester, String text) => tapFinder(tester, find.text(text).first);
+
+Future<void> tapFinder(WidgetTester tester, Finder f) async {
+  final target = f.first;
   await tester.ensureVisible(target);
   await tester.pump(const Duration(milliseconds: 300));
   await tester.tap(target);
@@ -37,10 +39,23 @@ void main() {
     await tester.enterText(find.byKey(const Key('email')), 'customer@example.org');
     await tester.enterText(find.byKey(const Key('password')), 'sahaiya-demo-1');
     await tester.tap(find.byKey(const Key('submit')));
-    await settle(tester, find.text('House cleaning'));
+    await settle(tester, find.byKey(const Key('category-house-cleaning')));
 
-    await tapText(tester, 'House cleaning');
+    // The seeded booking shows as the upcoming job on Home.
+    await settle(tester, find.byKey(const Key('upcoming')));
+
+    await tapFinder(tester, find.byKey(const Key('category-house-cleaning')));
     await settle(tester, find.text('2BHK house cleaning'));
+
+    // The provider's profile shows trust stats and a Book button for each service.
+    await tapText(tester, '2BHK house cleaning');
+    await settle(tester, find.text('Jobs done'));
+    await tapText(tester, 'Book');
+    await settle(tester, find.byKey(const Key('send-request')));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
 
     await tapText(tester, 'Ask');
     await settle(tester, find.text('What is the status of my job?'));

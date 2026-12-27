@@ -40,6 +40,7 @@ export class JobsService {
         provider: { select: { id: true, userId: true, user: { select: { displayName: true } } } },
         customer: { select: { id: true, displayName: true } },
         acceptedQuote: true,
+        request: { select: { description: true, category: true } },
         review: true,
         events: { orderBy: { createdAt: 'asc' } },
       },
@@ -52,7 +53,12 @@ export class JobsService {
   myJobs(user: AuthUser) {
     return this.prisma.job.findMany({
       where: { OR: [{ customerId: user.id }, { provider: { userId: user.id } }] },
-      include: { acceptedQuote: true, request: { select: { description: true, category: true } } },
+      include: {
+        acceptedQuote: true,
+        request: { select: { description: true, category: true } },
+        provider: { select: { id: true, user: { select: { displayName: true } } } },
+        customer: { select: { id: true, displayName: true } },
+      },
       orderBy: { updatedAt: 'desc' },
     });
   }

@@ -7,6 +7,8 @@ import 'package:sahaiya/core/app_state.dart';
 import 'package:sahaiya/core/models.dart';
 import 'package:sahaiya/features/jobs/job_screen.dart';
 import 'package:sahaiya/features/assistant/ask_screen.dart';
+import 'package:sahaiya/core/localities.dart';
+import 'package:sahaiya/features/discovery/provider_screen.dart';
 import 'package:sahaiya/features/provider/analytics_screen.dart';
 import 'package:sahaiya/features/requests/request_screen.dart';
 import 'package:sahaiya/main.dart';
@@ -73,9 +75,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2BHK deep clean'), findsOneWidget);
-    expect(find.textContaining('Ravi · ~1.5 km · ★ 4.5 (2) · 3 jobs done'), findsOneWidget);
+    expect(find.text('Ravi'), findsOneWidget);
+    expect(find.text('~1.5 km'), findsOneWidget);
+    expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('3 jobs done'), findsOneWidget);
+    expect(find.byKey(const Key('book-l1')), findsOneWidget);
     expect(s.last('GET /discovery')!.url.queryParameters['category'], 'house-cleaning');
     expect(s.last('GET /categories')!.headers['authorization'], 'Bearer tok');
+  });
+
+  testWidgets('home fits a small 320dp phone without overflow', (tester) async {
+    final s = FakeServer()
+      ..on(
+        'GET /categories',
+        (_) => [
+          for (final (slug, name) in [('bike-taxi', 'Bike taxi'), ('phone-help', 'Phone and tech help'), ('ui-ux-design', 'UI/UX design')])
+            {'id': slug, 'slug': slug, 'name': name},
+        ],
+      )
+      ..on('GET /discovery', (_) => [])
+      ..on('GET /me/jobs', (_) => []);
+    tester.view.physicalSize = const Size(640, 1280);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(SahaiyaApp(state: await _state(s, roles: ['CUSTOMER'])));
+    await tester.pumpAndSettle();
+    expect(find.text('Phone and tech help'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('validates the registration password before calling the server', (tester) async {
@@ -141,6 +167,9 @@ void main() {
     expect(find.byKey(const Key('accept-1')), findsNothing);
     await tester.tap(find.byKey(const Key('accept-2')));
     await tester.pumpAndSettle();
+    expect(s.requests.where((r) => r.method == 'POST'), isEmpty, reason: 'accepting asks for confirmation first');
+    await tester.tap(find.byKey(const Key('confirm-accept')));
+    await tester.pumpAndSettle();
     expect(s.last('POST /quotes/q2/accept')!.headers['idempotency-key'], isNotEmpty);
   });
 
@@ -185,7 +214,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('₹1,800'), findsOneWidget);
     expect(find.text('—'), findsOneWidget);
-    expect(find.textContaining('from the ledger'), findsWidgets);
+    await tester.tap(find.byKey(const Key('metric-earningsMinor')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('from the ledger'), findsOneWidget);
   });
 
   testWidgets('ask shows the answer with the records it cites, and refusals', (tester) async {
@@ -215,5 +246,74 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("I can't take actions on your behalf."), findsOneWidget);
     expect(find.byIcon(Icons.block), findsOneWidget);
+  });
+
+  testWidgets('provider profile shows trust stats and every service can be booked', (tester) async {
+    final s = FakeServer()
+      ..on(
+        'GET /providers/p1',
+        (_) => {
+          'id': 'p1',
+          'bio': 'Ten years of deep cleaning in South Bengaluru.',
+          'verifiedAt': now,
+          'user': {'displayName': 'Ravi Kumar'},
+          'ratingAvg': 4.5,
+          'ratingCount': 2,
+          'completedJobs': 3,
+          'listings': [
+            {
+              'id': 'l1',
+              'title': '2BHK deep clean',
+              'description': 'Kitchen, bathrooms, floors',
+              'basePriceMinor': 149900,
+              'category': {'id': 'c1', 'slug': 'house-cleaning', 'name': 'House cleaning'},
+            },
+          ],
+          'reviews': [
+            {'rating': 5, 'comment': 'Spotless', 'createdAt': now},
+          ],
+        },
+      );
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final state = await _state(s, roles: ['CUSTOMER']);
+    await tester.pumpWidget(_wrap(state, ProviderScreen(providerId: 'p1', locality: localities.first)));
+    await tester.pumpAndSettle();
+    expect(find.text('ID verified'), findsOneWidget);
+    expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('Jobs done'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('book-l1')));
+    await tester.pumpAndSettle();
+    expect(find.text('with Ravi Kumar'), findsOneWidget);
+    expect(find.byKey(const Key('send-request')), findsOneWidget);
+  });
+
+  testWidgets('job shows its service, price, schedule and progress', (tester) async {
+    final s = FakeServer()
+      ..on(
+        'GET /jobs/job-1',
+        (_) => {
+          ...job(myRole: 'CUSTOMER', actions: ['cancel']),
+          'acceptedQuote': {'amountMinor': 159900, 'scope': 'Kitchen, bathrooms and floors', 'scheduledFor': now},
+          'request': {
+            'description': 'Full 2BHK clean',
+            'category': {'slug': 'house-cleaning', 'name': 'House cleaning'},
+          },
+        },
+      )
+      ..on('GET /jobs/job-1/consents', (_) => []);
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    final state = await _state(s, roles: ['CUSTOMER']);
+    await tester.pumpWidget(_wrap(state, const JobScreen(jobId: 'job-1', live: false)));
+    await tester.pumpAndSettle();
+    expect(find.text('House cleaning'), findsOneWidget);
+    expect(find.text('with Ravi'), findsOneWidget);
+    expect(find.text('₹1,599'), findsOneWidget);
+    expect(find.text('Booked'), findsOneWidget);
+    expect(find.text('Full 2BHK clean'), findsOneWidget);
+    expect(find.byKey(const Key('action-cancel')), findsOneWidget);
   });
 }
