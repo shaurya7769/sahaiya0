@@ -1,0 +1,24 @@
+# Render Blueprint for the SAHAIYA API. In Render: New > Blueprint > pick this repo.
+# The database is external (Supabase Postgres, which has PostGIS); paste its connection
+# string into DATABASE_URL when Render asks. See docs/deploy.md.
+services:
+  - type: web
+    name: sahaiya-api
+    runtime: node
+    plan: free # change to "starter" for an always-on server
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm run prisma:generate -w apps/api && npm run build -w apps/api
+    startCommand: cd apps/api && npx prisma migrate deploy && node dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
