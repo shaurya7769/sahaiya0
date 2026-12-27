@@ -31,3 +31,16 @@ a minute. The database pauses after a week with no use. For real users, set `pla
 
 Build the APK with `--dart-define=API_URL=https://<your-service>.onrender.com`. Any installed
 app can also switch servers from **Account > Connection**, or from the settings icon on sign-in.
+
+## Running everything on one laptop
+
+For demos without hosting, one Windows or Linux machine can serve both the API and the web app:
+
+1. Build the API (`npm ci`, `npm run prisma:generate -w apps/api`, `npm run build -w apps/api`) and put
+   `DATABASE_URL`, `JWT_SECRET`, `HOST=0.0.0.0` and `PORT=3000` in `apps/api/.env`.
+2. Unzip `sahaiya-web.zip` from the latest release into a folder, e.g. `apps/api/web`, and add
+   `WEB_DIR=web` to `apps/api/.env`.
+3. From `apps/api`: `node --env-file=.env dist/main.js`.
+4. On the laptop open `http://localhost:3000`. Phones on the same network (any phone, iPhone
+   included) open `http://<laptop IP>:3000` in the browser. The Android APK can use the same
+   address under Account > Connection.
